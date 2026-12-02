@@ -50,9 +50,14 @@ git diff refs/tags/vPREVIOUS origin/<branch> -- . ':!.github' ':!Version' ':!CHA
 gh pr view <number> --json number,title,body,baseRefName
 ```
 
-Read the diff, not just the commit and PR messages. Take the PR numbers from the `Merge pull request #N` commits: stacked PRs merge into the branch below them, so `gh pr list --state merged --base <branch>` alone misses them. Use it to cross-check, with merge dates after the tag's (`git log -1 --format=%cI refs/tags/vPREVIOUS`).
+Read the diff, not just the commit and PR messages. Find the PRs both ways, and use every PR either finds:
+
+* The `Merge pull request #N` commits. Stacked PRs merge into the branch below them, so `gh pr list --state merged --base <branch>` alone misses them.
+* `gh pr list --state merged --base <branch> --search "merged:>=<date>" --json number,title,mergeCommit`, with the tag's date (`git log -1 --format=%cI refs/tags/vPREVIOUS`). A PR merged through a stacked PR's merge commit has no merge commit of its own with its number. Drop any PR whose merge commit is already in the tag (`git merge-base --is-ancestor <oid> refs/tags/vPREVIOUS`): the date search also finds PRs merged just before the tag.
 
 Sort each change into what package users see (public API, behaviour, target frameworks, package dependencies and metadata - for the changelog) and build or development work (workflows, tests, tools, workspace - for the release notes only).
+
+If no change is user-facing, stop and say there is nothing to release. Ask whether to make a build-only release anyway: its changelog entry says so in one line.
 
 If there are open PRs into `<branch>`, list them and ask whether to wait for them or release without them.
 
@@ -61,7 +66,7 @@ If there are open PRs into `<branch>`, list them and ask whether to wait for the
 Every repository keeps a `CHANGELOG.md` in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format, as Wrap and Rnd do. If it's missing, create it with a short intro (as Wrap's) and this release's entry. Check that:
 
 * `## [Unreleased]` becomes `## [X.Y.Z] - <today>` (`date +%F`), with an empty `## [Unreleased]` above it.
-* The entry covers every user-facing change from step 3, each ending with `(#PR)`. Add what's missing, and fix entries the diff contradicts. Breaking entries start with `**Breaking:**`.
+* The entry covers every user-facing change from step 3. Add what's missing, and fix entries the diff contradicts. Breaking entries start with `**Breaking:**`. Follow the changelog's own style, e.g. ending each entry with `(#PR)` as Wrap does but Rnd doesn't. A new changelog ends entries with `(#PR)`.
 * The links at the bottom are `[Unreleased]: https://github.com/<owner>/<name>/compare/vX.Y.Z...HEAD` and `[X.Y.Z]: https://github.com/<owner>/<name>/compare/vPREVIOUS...vX.Y.Z`.
 * For a prerelease, follow what the changelog already does (Wrap folds its prereleases into the stable entry). With no precedent, give it its own entry.
 
