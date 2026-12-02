@@ -12,6 +12,8 @@ A release is a GitHub release, tagged `vX.Y.Z`, from `main` or from a maintenanc
 
 The skill releases the branch that is checked out, `<branch>` below: `main`, or a maintenance branch such as `v1`. If the checkout is on any other branch, stop and tell the user that prep-release has to run on `main` or a maintenance branch. `main` is protected (signed commits, PRs only), and a maintenance branch is released the same way, so the `Version`, `CHANGELOG.md` and README changes go on a release branch cut from `<branch>`, in a prep PR into it (steps 4 and 5).
 
+Read the repository's `CLAUDE.md` first: where it differs (e.g. Claude doesn't commit and the user commits and signs), it wins.
+
 Running this skill is the user's request to create the prep issue, push the release branch, open the prep PR and create or edit the draft release. Do nothing else: never merge a PR, create a tag, publish a release or push to `<branch>`. The user publishes the draft once the prep PR has merged.
 
 ## 1. Find the range and check the version
@@ -43,9 +45,10 @@ A stable release must not depend on a prerelease package:
 
 ```bash
 grep -nE 'Version="[^"]*-' Directory.Packages.props   # any version with a prerelease label
+grep -rn 'Include="<package>"' src/                    # for each match: is it used by a packed project?
 ```
 
-Any match (e.g. a Wrap release candidate, or Rqlite's beta) **blocks** a stable release. Don't fix it: carry on with steps 3, 4 and 6, but don't open the prep PR or create the draft, and report what blocks it. A prerelease may depend on prereleases.
+A match that a project in `src` references, directly or through `src/Directory.Build.props` (e.g. a Wrap release candidate, or Rqlite's beta in Jeebs), **blocks** a stable release. Packages used only by `apps` or `tests` are never packed, so they don't block it (e.g. the Jeebs beta in Rqlite's apps). Don't fix it: carry on with steps 3, 4 and 6, but don't open the prep PR or create the draft, and report what blocks it. A prerelease may depend on prereleases.
 
 For a dependency update, say which version it is and link to its release - don't read the dependency's sources or history.
 
