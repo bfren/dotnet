@@ -60,7 +60,7 @@ git merge-base --is-ancestor <oid> refs/tags/vPREVIOUS  # must fail
 
 Don't filter with `--base <branch>`, and don't rely on the `Merge pull request #N` commits: stacked PRs merge into the branch below them, and several can share one merge commit. The date search also finds PRs merged just before the tag, or into another branch such as `v1`, which the two checks drop.
 
-Sort each change into what package users see (public API, behaviour, target frameworks, package dependencies and metadata - for the changelog) and build or development work (workflows, tests, tools, workspace - for the release notes only).
+Sort each change into what users of the packages, or of the app, see (public API, behaviour, features, configuration, target frameworks, dependencies and package metadata - for the changelog) and build or development work (workflows, tests, tools, workspace - for the release notes only).
 
 If no change is user-facing, stop and say there is nothing to release. Ask whether to make a build-only release anyway: its changelog entry says so in one line.
 
