@@ -6,7 +6,7 @@ argument-hint: "[<folder> ...]"
 
 # Prepare a repository for release
 
-Run it in the repository you're releasing, which turns on the `dotnet` plugin in its `.claude/settings.json`. With no argument, prepare that repository. To prepare others in the same run, name their folders beside it (`../wrap`, `../rnd`, `../jeebs/v10`, `../merlin`, `../mileage`, `../rqlite`). bfren/dotnet has no releases, so it doesn't turn on the plugin.
+Run it in the repository you're releasing, which turns on the `dotnet` plugin in its `.claude/settings.json`. With no argument, prepare that repository. To prepare others in the same run, name their folders beside it (`../wrap`, `../rnd`, `../jeebs/v10`, `../merlin`, `../mileage`, `../rqlite`). bfren/dotnet has no releases.
 
 A release is a GitHub release, tagged `vX.Y.Z`, from `main` or from a maintenance branch named `v<major>`, such as Wrap's `v1`. Publishing it fires the repository's `publish.yml`: for most repositories that runs the shared `prepare.yml` (which reads the root `Version` file) and the `nuget-push` action, and Mileage builds a Docker image instead. There is no release PR.
 
