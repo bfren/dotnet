@@ -19,6 +19,7 @@ Running this skill is the user's request to create the prep issue, push the rele
 ```bash
 cd <folder>   # only for another repository named as an argument
 git branch --show-current   # <branch>: main or v<major>, otherwise stop, as above
+git status --short          # must print nothing: otherwise stop
 git pull
 git fetch --tags --quiet
 gh repo view --json nameWithOwner -q .nameWithOwner                       # owner/name, for links
@@ -27,6 +28,8 @@ git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' origin/<branch> # th
 git -c versionsort.suffix=- tag --sort=-v:refname | head -1               # the newest tag anywhere; the suffix sorts v2.0.0-rc.3 below v2.0.0
 git show origin/<branch>:Version
 ```
+
+If the checkout has uncommitted changes, stop and say so: they may be another session's work, and switching branches would carry them onto the release branch.
 
 On `main`, if the newest tag isn't `vPREVIOUS`, it is on another branch (`git branch -r --contains refs/tags/<tag>`), e.g. prereleases from a feature branch. Say which branch, and ask before going on.
 
@@ -75,7 +78,7 @@ If there are open PRs into `<branch>`, list them and ask whether to wait for the
 
 Make these changes on a release branch cut from `<branch>`. Its name holds the version, so settle that first: if steps 1 and 3 don't make it obvious (`Version` isn't bumped yet and the changes could fit more than one bump, or it isn't clear whether this is a prerelease), ask the user which version to use before cutting the branch.
 
-1. If a prep PR for this version is already open, switch to its branch (`git switch <its branch>`) and add to it.
+1. If a prep PR for this version is already open, switch to its branch (`git switch <its branch>`, then `git pull`) and add to it.
 2. Otherwise create an issue `Prepping for release vX.Y.Z`, and cut the release branch from the `<branch>` you pulled in step 1: `git switch -c <issue>-release-X.Y.Z`.
 
 If step 2 blocked the release, create no issue or branch: make the changes on `<branch>` and leave them uncommitted for the report.
