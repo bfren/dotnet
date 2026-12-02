@@ -11,7 +11,7 @@ Running this skill is the user's request to rebase the branch onto its base and 
 
 ## 1. Gather
 
-Work out the issue, branch, worktree and PR from this conversation, then check each against git and GitHub rather than trusting earlier messages, which may be out of date. Run everything in the worktree (`git -C ../<repo>-<issue>`), and name the PR: without a number, `gh` uses the branch of whatever folder the shell is in.
+Work out the issue, branch, worktree and PR from this conversation, then check each against git and GitHub rather than trusting earlier messages, which may be out of date. Run the commands below from inside the worktree (`../<repo>-<issue>`), and name the PR: without a number, `gh` uses the branch of whatever folder the shell is in. If the branch has no upstream, `@{u}` fails: use `origin/<issue>-<slug>..` instead.
 
 ```bash
 git -C ../<repo> worktree list      # is the worktree still there?
@@ -30,7 +30,7 @@ Also find review comments left open: `gh pr view <pr> --comments`, and for unres
 gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved path line comments(first:1){nodes{body}}}}}}}' -f o=bfren -f r=<repo> -F n=<pr> -q '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)'
 ```
 
-Check the branch still sits on its base: `git fetch`, then `git merge-base --is-ancestor origin/<base> HEAD`. If not (the PR below got new commits, or merged and GitHub retargeted this one), rebase onto `origin/<base>` and push with `--force-with-lease` (`rules.md` - "Issues, branches and stacked PRs").
+If the PR is still open, check the branch still sits on its base: `git fetch`, then `git merge-base --is-ancestor origin/<base> HEAD`. If not (the PR below got new commits, or merged and GitHub retargeted this one), rebase onto `origin/<base>` and push with `--force-with-lease` (`rules.md` - "Issues, branches and stacked PRs"). If the worktree has uncommitted changes, ask before rebasing. Skip this check for a merged or closed PR: its base branch may have been deleted, and there is nothing left to push.
 
 Earlier sessions may have ended without this skill, so also look at the repository's other worktrees (`git -C ../<repo> worktree list`): for each `<repo>-<issue>` one, check its PR's state. Note any whose PR has merged for step 4; leave the rest alone, as another session may be working in them.
 
@@ -42,7 +42,7 @@ List the choices this session made that someone might undo, and the approaches i
 
 - **About specific code**: check the code has a comment saying what and why. If not, add it in the worktree on the issue's branch. If the PR has already merged, the comment is a follow-up for a new branch (step 5).
 - **A lasting rule for every .NET repository**: it belongs in `plugins/dotnet/rules.md` in bfren/dotnet. That is another work item, so don't change it here: give the user a brief for a new session (`rules.md` - "One work item per session").
-- **A rule for this repository only**: add it to the repository's `CLAUDE.md`.
+- **A rule for this repository only**: add it to the repository's `CLAUDE.md` in the worktree. If the PR has already merged, the worktree is about to be removed (step 4), so it is a follow-up for a new branch instead (step 5).
 - **Needed by a follow-up**: put it in that follow-up's brief (step 5).
 
 If none fits, leave it out. Don't commit these changes: list them in step 5 and let the user decide.
