@@ -80,4 +80,6 @@ Each issue is worked in its own Claude Code session, so no session's context win
 
 ## Before acting
 
+Prepare releases with the `prep-release` skill (`/prep-release`). Only the user publishes a release: never tag, publish or merge a prep PR.
+
 Ask first before deleting files or branches, resetting history, force-pushing (except rebasing stacked branches as above), changing CI workflows, or pushing to `main`.
