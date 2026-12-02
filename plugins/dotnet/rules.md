@@ -20,7 +20,7 @@ These match the shared `test.yml` workflow in bfren/dotnet. Before handing back 
 - **Line endings**: LF (`.editorconfig` and `.gitattributes`), so files written by tools that save LF need no conversion. Don't convert files to CRLF.
 - **Charset**: UTF-8.
 - **Trailing whitespace**: trimmed in every file type except Markdown, where two trailing spaces are a line break.
-- **File header**: every C# file in `src` and `apps` starts with the repository's two-line header, e.g. `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`. The template is `file_header_template` in the `.editorconfig` in `src`, `tests` and `apps`, and IDE0073 enforces it.
+- **File header**: every C# file in `src` and `apps` starts with the repository's two-line header, e.g. `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`. The template is `file_header_template` in the `.editorconfig` in `src`, `tests` and `apps`; IDE0073 enforces it in `src` and `apps`.
 
 `.editorconfig` only holds settings that differ from the .NET defaults (`dotnet new editorconfig`).
 

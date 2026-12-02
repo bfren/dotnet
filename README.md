@@ -27,7 +27,7 @@ jobs:
     with:
       solution: "Wrap.slnx"
       name: Wrap
-      dotnet-versions: 11.0.x # Wrap targets net11.0 only
+      dotnet-versions: 11.0.x # Wrap 2.x and later target net11.0 only
       style: false
     secrets: inherit
 ```
