@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "dotnet",
-      "description": "bfren .NET conventions, loaded at the start of every session, and the xml-docs, prep-release and close-session skills.",
+      "description": "bfren .NET conventions, loaded at the start of every session, and the xml-docs, prep-release, close-session and sync-repos skills.",
       "source": "./plugins/dotnet"
     }
   ]

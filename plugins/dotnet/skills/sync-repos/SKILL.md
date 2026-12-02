@@ -1,0 +1,57 @@
+---
+name: sync-repos
+description: Bring bfren .NET checkouts back in line with GitHub - if the checked-out branch's PR has merged and the branch was deleted on GitHub, switch back to main and pull, and delete local branches whose PRs have merged. Run in a repository for that repository, or in bfren/dotnet with `all` or a repository's name. Use for "sync the repos", "reset and pull", "tidy up branches", /sync-repos.
+argument-hint: "[all | <repo> ...]"
+---
+
+# Sync checkouts with GitHub
+
+## Which repositories
+
+- **In bfren/dotnet** (its root holds `dotnet.code-workspace`): the argument picks the repositories. `all` is every folder in `dotnet.code-workspace`, bfren/dotnet included. Otherwise match each name, ignoring case, against a folder's `name` or the last part of its `path` (`wrap` is `../wrap`, `jeebs` is `../jeebs/v10`). With no argument, or a name that matches nothing, ask which and stop.
+- **In any other repository**: act on that repository only. If an argument was given, say it was ignored.
+
+Running this skill is the user's request, for each of those repositories, to switch from a merged branch back to its base, pull, and delete local branches whose PRs have merged, after the checks below. Nothing else: never commit, push, stash, reset or delete a remote branch.
+
+## For each repository
+
+Run the commands in the repository's folder (`cd <folder>`), so `gh` picks the right repository.
+
+```bash
+git status --porcelain     # uncommitted work: anything printed blocks a switch
+git fetch --prune          # forgets remote branches deleted on GitHub
+git branch -vv             # "[origin/<branch>: gone]" marks a branch deleted on GitHub
+```
+
+A **merged branch** is a local branch that is `gone` and has a merged PR whose head is the local tip:
+
+```bash
+gh pr list --head <branch> --state merged --json number,baseRefName,headRefOid
+git rev-parse <branch>     # must equal headRefOid, or the branch has commits the PR never had
+```
+
+Squash and rebase merges leave the branch looking unmerged to git, which is why the check goes through the PR.
+
+### The checked-out branch
+
+- **`main` or a maintenance branch (`v<major>`, such as `v1`)**: `git pull --ff-only`.
+- **A merged branch**: if `git status --porcelain` printed nothing, switch to the PR's `baseRefName` if it is `main` or `v<major>`, otherwise to `main` (its base was a stacked branch that has merged too), then pull and delete it:
+
+  ```bash
+  git switch <base>
+  git pull --ff-only
+  git branch -D <branch>     # -D: see above
+  ```
+
+  If there is uncommitted work, leave the branch checked out and report it.
+- **Anything else** (an open PR, no PR, `gone` with no merged PR, or a tip that differs from the PR's head): leave it. Another session may be working on it.
+
+### Other local branches
+
+Delete each merged branch with `git branch -D <branch>`. Leave every other branch, including branches with no upstream, and list them in the report.
+
+If `git pull --ff-only` fails (the local branch and GitHub have diverged), stop for that repository and report it.
+
+## Report
+
+One line per repository: the branch it is on now, what was pulled (`<old>..<new>`, or up to date), branches deleted, and branches left with the reason for each. Then list anything that needs the user: uncommitted work, diverged branches, `gone` branches with no merged PR.
