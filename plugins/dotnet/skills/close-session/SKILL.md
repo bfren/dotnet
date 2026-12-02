@@ -56,7 +56,7 @@ The body must say what changed and why, which PR it stacks on (or that it is bas
 Only once the PR has merged (`state` is `MERGED`):
 
 - Check the branch has nothing uncommitted or unpushed (step 1). If it has, stop and ask.
-- Ask the user before deleting anything, naming the branch. On a yes:
+- Ask "shall I switch to `main` (or the maintenance branch the stack is on, such as `v1`) and delete `<issue>-<slug>`?" On a yes:
 
 ```bash
 git switch main                    # or the maintenance branch the stack is on, such as v1
