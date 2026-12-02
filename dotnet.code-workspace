@@ -12,6 +12,10 @@
 			"path": "../wrap"
 		},
 		{
+			"name": "Merlin",
+			"path": "../merlin"
+		},
+		{
 			"name": "Rqlite",
 			"path": "../rqlite"
 		},
