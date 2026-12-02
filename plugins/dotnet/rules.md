@@ -1,0 +1,61 @@
+# bfren .NET conventions
+
+These rules come from the `dotnet` plugin in bfren/dotnet and hold in every bfren .NET repository. The repository's own `CLAUDE.md` adds its specifics (project overview, target frameworks, file header text, intended behaviour) and wins where it differs.
+
+## Building and testing
+
+```bash
+dotnet restore <solution>.slnx
+# -warnaserror fails on any warning, as CI does
+dotnet build <solution>.slnx --no-restore --configuration Debug -warnaserror
+# Microsoft.Testing.Platform (set in global.json) needs --solution
+dotnet test --solution <solution>.slnx --no-restore --no-build --configuration Debug
+```
+
+These match the shared `test.yml` workflow in bfren/dotnet. Before handing back C# changes, build with `-warnaserror` and run the tests, and fix everything they report.
+
+## EditorConfig
+
+- **Indent**: tabs (size 4) in `.cs` files, 2 spaces in XML/JSON/YAML and project files (`*.csproj`, `*.props`, `*.slnx`), 4 spaces elsewhere.
+- **Line endings**: LF (`.editorconfig` and `.gitattributes`), so files written by tools that save LF need no conversion. Don't convert files to CRLF.
+- **Charset**: UTF-8.
+- **Trailing whitespace**: trimmed in every file type except Markdown, where two trailing spaces are a line break.
+- **File header**: every C# file in `src` and `apps` starts with the repository's two-line header (`// <Project>: …` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/<year>`), enforced by IDE0073.
+
+`.editorconfig` only holds settings that differ from the .NET defaults (`dotnet new editorconfig`).
+
+## Style checking
+
+The build is the only style gate. `AnalysisLevel` is pinned (e.g. `11.0-recommended`) so a newer SDK can't add rules that fail CI, and `TreatWarningsAsErrors` is on when `CI=true`, so any warning fails CI while a local build only shows it. The exception is NU1901 (a low-severity vulnerability), which stays a warning: moderate and above fail. Run `dotnet build -warnaserror` to see exactly what CI will reject.
+
+Only a few rules are warnings: IDE0005 (unnecessary `using`), IDE0055 (formatting), IDE0060 (unused parameter), IDE1006 (naming), IDE0073 (file header), the CA rules in the pinned analysis level, and the compiler, nullability and XML doc warnings. Every other style preference is a suggestion: it shows in the editor and never fails anything. Use `dotnet format style` to apply fixes, not as a check. Add a pragma only for a single real exception.
+
+## Layout
+
+Put a field, constant or property initialiser on its own line after the `=`, indented one level, just as `=>` bodies are:
+
+```csharp
+internal const LogLevel DefaultFailureLevel =
+	LogLevel.Warning;
+```
+
+A field with no initialiser stays on one line.
+
+## Culture
+
+Format and parse every value with an explicit culture, never the current one: pass it to `ToString`, `Convert.ToString`, `TryParse` and `string.Format`. Use `F.DefaultCulture` in code that references Wrap, otherwise `CultureInfo.InvariantCulture`. For string interpolation use `string.Create(culture, $"…")`, and with a `StringBuilder` append `Convert.ToString(value, culture)`, because plain `$"…"` and `Append(value)` use the current culture. Output must look the same on every server.
+
+## XML doc comments
+
+`GenerateDocumentationFile` is on and the comments become the NuGet IntelliSense text, so they must be accurate. Use the `xml-docs` skill whenever you write or correct `///` comments. The repository's `CLAUDE.md` lists behaviour that is intended and must be documented, not reported.
+
+## Tests
+
+- xUnit v3 on Microsoft.Testing.Platform. One test project per `src` project, named `Tests.<Project>`, which can see that project's internals.
+- Test classes must be `public`, including the outer class of nested test classes: xUnit silently skips an `internal` class.
+- Use `// Arrange`, `// Act`, `// Assert`, `Rnd` for random values, NSubstitute for substitutes, and the `Wrap.*.Testing` helpers for Wrap values.
+- Pass `TestContext.Current.CancellationToken` where a method takes a token (xUnit1051).
+
+## Before acting
+
+Ask first before deleting files or branches, resetting history, force-pushing, changing CI workflows, or pushing to `main`.

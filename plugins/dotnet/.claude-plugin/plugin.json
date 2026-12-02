@@ -1,0 +1,8 @@
+{
+  "name": "dotnet",
+  "description": "bfren .NET conventions, loaded at the start of every session, and skills such as xml-docs.",
+  "author": {
+    "name": "bfren",
+    "url": "https://github.com/bfren"
+  }
+}

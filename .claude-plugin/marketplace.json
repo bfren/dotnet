@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "bfren-dotnet",
+  "description": "Shared Claude Code rules and skills for bfren .NET projects.",
+  "owner": {
+    "name": "bfren",
+    "url": "https://github.com/bfren"
+  },
+  "plugins": [
+    {
+      "name": "dotnet",
+      "description": "bfren .NET conventions, loaded at the start of every session, and skills such as xml-docs.",
+      "source": "./plugins/dotnet"
+    }
+  ]
+}
