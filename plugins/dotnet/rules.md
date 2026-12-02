@@ -56,6 +56,19 @@ Format and parse every value with an explicit culture, never the current one: pa
 - Use `// Arrange`, `// Act`, `// Assert`, `Rnd` for random values, NSubstitute for substitutes, and the `Wrap.*.Testing` helpers for Wrap values.
 - Pass `TestContext.Current.CancellationToken` where a method takes a token (xUnit1051).
 
+## Issues, branches and stacked PRs
+
+Every piece of work has a GitHub issue, a branch and a PR, and PRs stack. Before changing any files:
+
+1. **Issue:** look for an open issue that covers the work (`gh issue list --search "<words>"`). If there isn't one, create it with a short title and a body that says what and why.
+2. **Stack:** list the open PRs (`gh pr list --state open --json number,headRefName,baseRefName`). The top of the stack is the open PR whose branch is not the base of any other open PR. If there are no open PRs, the base is `main`. If there is more than one top, ask which to build on.
+3. **Branch:** if a branch for the issue already exists, work on it. Otherwise cut `<issue>-<slug>` (e.g. `183-remove-either`, with no `#`, which shells and URLs treat specially) from the top of the stack: `git fetch` first, and cut from `origin/<branch>`, never a stale local copy.
+4. **PR:** open it with `--base` set to the branch you cut from, and say in the body which PR it stacks on. Write `Closes #<issue>` in the body, but note that GitHub only closes the issue once the change reaches `main`.
+
+Commit messages say what changed and why, start with an -ing verb, and end with ` - #<issue>`, e.g. `Removing the obsolete names - #182`.
+
+When a PR lower in the stack changes (a rebase, a fix after review), rebase the branches above it onto the new tip, top-down, and push with `--force-with-lease`. When a lower PR merges and its branch is deleted, GitHub moves the next PR's base to that PR's base.
+
 ## Before acting
 
-Ask first before deleting files or branches, resetting history, force-pushing, changing CI workflows, or pushing to `main`.
+Ask first before deleting files or branches, resetting history, force-pushing (except rebasing stacked branches as above), changing CI workflows, or pushing to `main`.
