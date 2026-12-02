@@ -22,7 +22,7 @@ git fetch --tags --quiet
 gh repo view --json nameWithOwner -q .nameWithOwner                       # owner/name, for links
 git describe --tags --abbrev=0 --match 'v*' origin/<branch>                # the latest tag, vPREVIOUS
 git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' origin/<branch> # the latest stable tag
-git tag --sort=-v:refname | head -1                                        # the newest tag anywhere
+git -c versionsort.suffix=- tag --sort=-v:refname | head -1               # the newest tag anywhere; the suffix sorts v2.0.0-rc.3 below v2.0.0
 git show origin/<branch>:Version
 ```
 
@@ -122,7 +122,7 @@ The notes reuse the changelog entry from step 4, so the two never disagree. GitH
 **Full Changelog**: [vPREVIOUS...vX.Y.Z](https://github.com/<owner>/<name>/compare/vPREVIOUS...vX.Y.Z)
 ```
 
-* Copy the entry's `###` sections (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`) and their entries word for word. To change the wording, change the changelog first.
+* Copy the entry's `###` sections (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`) and their entries word for word. To change the wording, change the changelog first. Make relative links absolute (`https://github.com/<owner>/<name>/blob/<branch>/<path>`), since they don't resolve in a release.
 * **Build and development updates** lists what the changelog leaves out: workflows, packaging, tests, tools and the workspace. Each bullet starts with an -ing verb, has no full stop, and ends with `(#<issue>)`. Leave out CI experiments, and the whole section when it's empty.
 * For a prerelease, cover what changed since the previous prerelease. Where the changelog folds prereleases into the stable entry (step 4), copy only the entries added since then. For a stable release after prereleases, cover everything since the previous stable release, and say so in the summary.
 
