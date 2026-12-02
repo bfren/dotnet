@@ -59,7 +59,7 @@ Only once the PR has merged (`state` is `MERGED`):
 - Ask the user before deleting anything, naming the branch. On a yes:
 
 ```bash
-git switch main
+git switch main                    # or the maintenance branch the stack is on, such as v1
 git pull
 git branch -D <issue>-<slug>       # -D: squash and rebase merges leave the branch looking unmerged
 git fetch --prune
