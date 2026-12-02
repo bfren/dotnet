@@ -30,7 +30,7 @@ If the newest tag isn't `vPREVIOUS`, it is on another branch (`git branch -r --c
 
 A branch can have the same name as a tag (e.g. `v1`), so use `refs/tags/vPREVIOUS` in the commands below. The range is `refs/tags/vPREVIOUS..origin/<branch>`. For a stable release after prereleases, use the latest stable tag instead, so the release covers every prerelease.
 
-Work out the next version from the changes (step 3): a breaking change is a major bump, new features a minor one, fixes a patch. Prereleases are `X.Y.Z-beta.N` or `X.Y.Z-rc.N`. If `Version` already holds the next version, check it fits. Stop and ask if it doesn't fit, or if it isn't clear whether the next release is a prerelease.
+Work out the next version from the changes (step 3): a breaking change is a major bump, new features a minor one, fixes a patch. Prereleases are `X.Y.Z-beta.N` or `X.Y.Z-rc.N`. If `Version` already holds the next version, check it fits. The new version must sort above `vPREVIOUS`: prerelease parts compare number by number, so `1.0.0-beta.1` is older than Merlin's date-based `1.0.0-beta.22120901`, and NuGet would treat it as older. Stop and ask if it doesn't fit, or if it isn't clear whether the next release is a prerelease.
 
 ## 2. Check the dependencies
 
