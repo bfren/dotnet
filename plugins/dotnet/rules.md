@@ -62,8 +62,8 @@ Every piece of work has a GitHub issue, a branch and a PR, and PRs stack. Before
 
 1. **Issue:** look for an open issue that covers the work (`gh issue list --search "<words>"`). If there isn't one, create it with a short title and a body that says what and why.
 2. **Stack:** list the open PRs (`gh pr list --state open --json number,headRefName,baseRefName`). The top of the stack is the open PR whose branch is not the base of any other open PR. If there are no open PRs, the base is `main`. If there is more than one top, ask which to build on.
-3. **Branch:** if a branch for the issue already exists, work on it. Otherwise cut `<issue>-<slug>` (e.g. `183-remove-either`, with no `#`, which shells and URLs treat specially) from the top of the stack: `git fetch` first, and cut from `origin/<branch>`, never a stale local copy.
-4. **PR:** open it with `--base` set to the branch you cut from, and say in the body which PR it stacks on. Write `Closes #<issue>` in the body, but note that GitHub only closes the issue once the change reaches `main`.
+3. **Branch:** if a branch for the issue already exists, work on it. Otherwise cut `<issue>-<slug>` (e.g. `183-remove-either`, with no `#`, which shells and URLs treat specially) from the top of the stack with `gh issue develop <issue> --name <issue>-<slug> --base <top-of-stack>`, which creates the branch on GitHub already linked to the issue. Then `git fetch` and add the worktree from it (`git worktree add ../<repo>-<issue> <issue>-<slug>`). Don't cut the branch with `git` alone: GitHub only links a PR to its issue through `Closes #<issue>` when the PR's base is `main`, so a stacked PR on an unlinked branch shows no issue until it is retargeted.
+4. **PR:** open it with `--base` set to the branch you cut from, and say in the body which PR it stacks on. Write `Closes #<issue>` in the body as well: it closes the issue once the change reaches `main`.
 
 Commit messages say what changed and why, start with an -ing verb, and end with ` - #<issue>`, e.g. `Removing the obsolete names - #182`.
 

@@ -20,6 +20,7 @@ git log --oneline @{u}..            # the unpushed commits themselves
 gh pr view <pr> --json number,url,state,mergedAt,baseRefName,body,reviewDecision
 gh pr checks <pr>                   # CI on the PR's latest commit
 gh issue view <issue> --json state,title
+gh issue develop --list <issue>     # branches linked to the issue
 ```
 
 If the checkout is on another branch, another session may be working in it: don't switch, and don't rebase or clean up (steps 1 and 4). Say so in the hand-over. `gh pr checks` exits non-zero with "no checks reported" when the repository runs no CI on PRs (bfren/dotnet runs none): report that as no CI, not as a failure.
@@ -49,7 +50,7 @@ If none fits, leave it out. Don't commit these changes: list them in step 5 and 
 
 ## 3. Check the PR body
 
-The body must say what changed and why, which PR it stacks on (or that it is based on `main`), and `Closes #<issue>`. Compare it with the commits (`git log --oneline origin/<base>..`) and with anything the session changed after the PR was opened. If something is missing or stale, fix it with `gh pr edit <pr> --body-file <file>`, keeping the rest of the body, including its attribution line, as it is. Only claim what the commits or a command show. If the PR doesn't finish the issue (step 1), say in the body what is left and ask the user whether to keep `Closes #<issue>`. A merged PR's body is left alone.
+The body must say what changed and why, which PR it stacks on (or that it is based on `main`), and `Closes #<issue>`. Compare it with the commits (`git log --oneline origin/<base>..`) and with anything the session changed after the PR was opened. If something is missing or stale, fix it with `gh pr edit <pr> --body-file <file>`, keeping the rest of the body, including its attribution line, as it is. Only claim what the commits or a command show. If the PR's base isn't `main` and `gh issue develop --list <issue>` doesn't list its branch, the PR shows no linked issue until it is retargeted: tell the user to link the issue in the PR's Development sidebar. If the PR doesn't finish the issue (step 1), say in the body what is left and ask the user whether to keep `Closes #<issue>`. A merged PR's body is left alone.
 
 ## 4. Clean up
 
