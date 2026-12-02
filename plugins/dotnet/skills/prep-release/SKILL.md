@@ -37,7 +37,7 @@ Work out the next version from the changes (step 3): a breaking change is a majo
 A stable release must not depend on a prerelease package:
 
 ```bash
-grep -nE -- '-(alpha|beta|rc|preview)' Directory.Packages.props
+grep -nE 'Version="[^"]*-' Directory.Packages.props   # any version with a prerelease label
 ```
 
 Any match (e.g. a Wrap release candidate, or Rqlite's beta) **blocks** a stable release. Don't fix it: carry on with steps 3, 4 and 6, but don't open the prep PR or create the draft, and report what blocks it. A prerelease may depend on prereleases.
@@ -73,6 +73,14 @@ If there are open PRs into `<branch>` (above it in the stack, for a feature bran
 
 ## 4. Changelog and README
 
+Make these changes in the prep worktree, never in the checkout the session started in. Follow "Issues, branches and stacked PRs" in the shared rules, with the base the release branch:
+
+1. If a prep PR for this version is already open, work in its branch instead.
+2. Create an issue `Prepping for release vX.Y.Z`.
+3. In a worktree (`../<repo>-<issue>`), cut `<issue>-release-X.Y.Z` from `origin/<branch>` - not from the top of a stack, whose PRs aren't in this release (step 3).
+
+If step 2 blocked the release, create no issue or branch: use a detached worktree instead (`git worktree add --detach ../<repo>-release-X.Y.Z origin/<branch>`), and leave its changes uncommitted for the report.
+
 Every repository keeps a `CHANGELOG.md` in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format, as Wrap and Rnd do. If it's missing, create it with a short intro (as Wrap's) and this release's entry. Check that:
 
 * `## [Unreleased]` becomes `## [X.Y.Z] - <today>` (`date +%F`), with an empty `## [Unreleased]` above it.
@@ -84,19 +92,17 @@ Then the README. Check only the facts that step 3 changed, each against its sour
 
 ## 5. The prep PR
 
-Follow "Issues, branches and stacked PRs" in the shared rules, with the base the release branch:
+In the worktree from step 4:
 
-1. If a prep PR for this version is already open, add to it instead.
-2. Create an issue `Prepping for release vX.Y.Z`.
-3. In a worktree (`../<repo>-<issue>`), cut `<issue>-release-X.Y.Z` from `origin/<branch>` - not from the top of a stack, whose PRs aren't in this release (step 3).
-4. Set `Version`, and commit only the prep files, signed:
+1. Set `Version`, and commit only the prep files, signed. Add them first: a new `CHANGELOG.md` is untracked, and `git commit -- <path>` only takes tracked files.
 
    ```bash
+   git add Version CHANGELOG.md README.md
    git commit -m 'Prepping for release vX.Y.Z - #<issue>' -- Version CHANGELOG.md README.md
    ```
 
    Never bypass signing. If it times out, tell the user and retry when asked.
-5. Push, and open the PR with `--base <branch>`, `Closes #<issue>` and the release notes (step 6) in the body.
+2. Push, and open the PR with `--base <branch>`, `Closes #<issue>` and the release notes (step 6) in the body.
 
 Never merge it.
 
@@ -133,7 +139,7 @@ Write the notes to a temporary file outside the repository, then:
 ```bash
 gh release view vX.Y.Z --json isDraft   # a published release: stop, that version is out
 gh release create vX.Y.Z --draft --target <branch> --title vX.Y.Z --notes-file <file>   # add --prerelease for -beta and -rc
-gh release edit vX.Y.Z --target <branch> --notes-file <file>                            # if a draft already exists
+gh release edit vX.Y.Z --target <branch> --notes-file <file>                            # if a draft already exists; add --prerelease or --prerelease=false to match the version
 ```
 
 A draft doesn't fire `published`, and the tag is only created from the tip of `<branch>` when the user publishes it, after the prep PR has merged.
@@ -147,4 +153,4 @@ For each repository give the release notes in a code block, and list:
 * what was changed (files, and what was added to the changelog or README)
 * every check that failed, was skipped or could not be run, and why
 * the prep PR link and the draft release link
-* what's left before publishing - e.g. merging the prep PR, a blocking prerelease dependency, open PRs left out
+* what's left before publishing - e.g. merging the prep PR, a blocking prerelease dependency, open PRs left out, and changing the changelog's release date if it is published on a later day
