@@ -49,6 +49,30 @@ Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pu
         dry-run: ${{ inputs.dry_run }} # empty on release, so this pushes
 ```
 
+## Claude Code plugin
+
+This repository is a Claude Code plugin marketplace (`bfren-dotnet`) with one plugin, `dotnet` (`plugins/dotnet`):
+
+* `rules.md` - the conventions shared by every .NET repository (build and test, EditorConfig, style checking, layout, culture, tests). A `SessionStart` hook loads it into every session, so it also holds in worktrees, cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections.
+* `skills/` - shared skills, e.g. `xml-docs`.
+
+Turn it on in each repository's checked-in `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "bfren-dotnet": {
+      "source": { "source": "github", "repo": "bfren/dotnet" }
+    }
+  },
+  "enabledPlugins": {
+    "dotnet@bfren-dotnet": true
+  }
+}
+```
+
+The plugin has no `version`, so each new commit on `main` is a new version. To try changes before pushing, run `claude --plugin-dir ../dotnet/plugins/dotnet` from a sibling repository.
+
 ## Rulesets
 
 `rulesets/main.json` protects the default branch: no deletion or force push, signed commits, changes through a pull request (no approvals needed), and the `test / restore-build-test` check must pass (the `test` caller job running the shared `test.yml`).
