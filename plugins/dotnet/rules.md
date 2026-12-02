@@ -77,7 +77,7 @@ Each issue is worked in its own Claude Code session, so no session's context win
 - Stay in this session for anything about its own issue or PR: review fixes, rebases, CI failures, questions.
 - Each session works on its issue's branch in the repository's own checkout, not in a git worktree. Sessions share that checkout, so only one session at a time changes a repository's files. Once its PR merges, switch to `main`, pull, and delete the local branch.
 - Questions that change nothing (explaining code, checking a PR's state) don't need a new session.
-- Close a session with the `close-session` skill (`/close-session`): it checks the PR, records decisions and lessons, and removes the worktree and branch once the PR has merged.
+- Close a session with the `close-session` skill (`/close-session`): it checks the PR, records decisions and lessons, and switches back to `main` and deletes the branch once the PR has merged.
 
 ## Before acting
 

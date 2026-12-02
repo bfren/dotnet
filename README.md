@@ -62,7 +62,7 @@ Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pu
 This repository is a Claude Code plugin marketplace (`bfren-dotnet`) with one plugin, `dotnet` (`plugins/dotnet`):
 
 * `rules.md` - the conventions shared by every .NET repository (build and test, EditorConfig, style checking, layout, culture, XML doc comments, tests, and the issue, branch and stacked PR flow). A `SessionStart` hook loads it into every session, so it also holds in cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections.
-* `skills/` - shared skills: `xml-docs` (writing XML doc comments), `prep-release` (`/prep-release`, run in the repository being released: checks a release, brings `Version`, `CHANGELOG.md` and the README up to date in a prep PR, and writes the notes into a draft GitHub release for the user to publish) and `close-session` (`/close-session`: closes a work-item session - checks the PR, records decisions and lessons, and removes the worktree and branch once the PR has merged).
+* `skills/` - shared skills: `xml-docs` (writing XML doc comments), `prep-release` (`/prep-release`, run in the repository being released: checks a release, brings `Version`, `CHANGELOG.md` and the README up to date in a prep PR, and writes the notes into a draft GitHub release for the user to publish) and `close-session` (`/close-session`: closes a work-item session - checks the PR, records decisions and lessons, and switches back to `main` and deletes the branch once the PR has merged).
 
 Turn it on in each repository's checked-in `.claude/settings.json`:
 
