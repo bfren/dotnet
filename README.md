@@ -7,16 +7,18 @@ Reusable GitHub workflows - each repository keeps a small caller file with its o
 
 | Workflow | Inputs | Notes |
 |---|---|---|
-| `test.yml` | `solution`*, `name`*, `configuration` (`Debug`), `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style (`--verify-no-changes`), build, test, then `notify.yml` |
+| `test.yml` | `solution`*, `name`*, `configuration` (`Debug`), `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style (`--verify-no-changes`), build, test, then `notify.yml` ("Tests Passed" / "Test Failed", skipped when the run is cancelled) |
 | `prepare.yml` | `solution`*, `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style, build `Release`, pack `Pack.csproj`, upload the `nupkgs` artifact |
 | `notify.yml` | `name`*, `results`* (pass `${{ toJSON(needs.*.result) }}`), `success-message` (`<name> publish succeeded`), `failure-message` (`<name> publish failed`) | sends the failure message if any job failed or was cancelled, otherwise the success message |
 | `workflow-cleanup.yml` | `days` (`60`) | deletes old workflow runs |
 
 \* required. `name` is used for the notification username, e.g. `Wrap (GitHub)`.
 
+`test.yml` and `prepare.yml` read a `Version` file from the repository root, so the repository needs one; `prepare.yml` also packs `Pack.csproj` with that version.
+
 * `dotnet-versions`: the SDKs to install, one per line. Install only the ones the repository targets, which makes the job quicker.
 * `submodules`: `false`, `true` or `recursive`, passed to `actions/checkout`.
-* `style`: set `false` when the build enforces style (`AnalysisLevel` pinned, `TreatWarningsAsErrors` under CI), so the build is the only style gate.
+* `style`: set `false` when the build enforces style (`EnforceCodeStyleInBuild`, `AnalysisLevel` pinned, `TreatWarningsAsErrors` under CI), so the build is the only style gate.
 
 ```yaml
 jobs:
@@ -37,7 +39,7 @@ NuGet trusted publishing only accepts a login from a workflow file in the packag
 The `nuget` job needs `id-token: write` and `packages: write`, and the repository needs `NUGET_USER` and `SLACK_WEBHOOK` secrets.
 
 The `nuget-push` action is a composite action, so its steps run in the repository's own job and NuGet accepts the login.
-It logs in with `NuGet/login` (pinned here, kept up to date by Dependabot) and pushes to NuGet and GitHub Packages.
+It logs in with `NuGet/login` (pinned to a commit hash) and pushes to NuGet and GitHub Packages.
 Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pushing), `github-token` (`github.token`).
 
 ```yaml
@@ -59,7 +61,7 @@ Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pu
 
 This repository is a Claude Code plugin marketplace (`bfren-dotnet`) with one plugin, `dotnet` (`plugins/dotnet`):
 
-* `rules.md` - the conventions shared by every .NET repository (build and test, EditorConfig, style checking, layout, culture, tests). A `SessionStart` hook loads it into every session, so it also holds in worktrees, cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections.
+* `rules.md` - the conventions shared by every .NET repository (build and test, EditorConfig, style checking, layout, culture, XML doc comments, tests, and the issue, branch and stacked PR flow). A `SessionStart` hook loads it into every session, so it also holds in worktrees, cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections.
 * `skills/` - shared skills, e.g. `xml-docs`.
 
 Turn it on in each repository's checked-in `.claude/settings.json`:
@@ -85,3 +87,7 @@ The plugin has no `version`, so each new commit on `main` is a new version. To t
 Repository admins can bypass it.
 
 Import it in each repository: Settings → Rules → Rulesets → New ruleset → Import a ruleset.
+
+## Dependabot
+
+`.github/dependabot.yml` keeps the actions used in this repository's workflows and the `nuget-push` action up to date: one grouped pull request a week, and only for releases at least 7 days old.
