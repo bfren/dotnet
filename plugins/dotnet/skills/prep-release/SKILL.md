@@ -53,7 +53,7 @@ gh pr view <number> --json number,title,body,baseRefName
 Read the diff, not just the commit and PR messages. To find the PRs, list every PR merged since the tag, into any branch, and keep those whose merge commit is in `origin/<branch>` but not in the tag:
 
 ```bash
-gh pr list --state merged --limit 200 --search "merged:>=<date>" --json number,title,body,mergeCommit   # <date>: git log -1 --format=%cI refs/tags/vPREVIOUS
+gh pr list --state merged --limit 200 --search "merged:>=<date>" --json number,title,body,mergeCommit,closingIssuesReferences   # <date>: git log -1 --format=%cI refs/tags/vPREVIOUS
 git merge-base --is-ancestor <oid> origin/<branch>      # must succeed
 git merge-base --is-ancestor <oid> refs/tags/vPREVIOUS  # must fail
 ```
@@ -71,7 +71,7 @@ If there are open PRs into `<branch>`, list them and ask whether to wait for the
 Every repository keeps a `CHANGELOG.md` in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format, as Wrap and Rnd do. If it's missing, create it with a short intro (as Wrap's) and this release's entry. Check that:
 
 * `## [Unreleased]` becomes `## [X.Y.Z] - <today>` (`date +%F`), with an empty `## [Unreleased]` above it.
-* The entry covers every user-facing change from step 3. Add what's missing, and fix entries the diff contradicts. Breaking entries start with `**Breaking:**`. Follow the changelog's own style, e.g. ending each entry with `(#<issue>)` as Wrap does but Rnd doesn't. A new changelog ends entries with `(#<issue>)`. Cite the issue a PR closes, or the PR itself if it has none.
+* The entry covers every user-facing change from step 3. Add what's missing, and fix entries the diff contradicts. Breaking entries start with `**Breaking:**`. Follow the changelog's own style, e.g. ending each entry with `(#<issue>)` as Wrap does but Rnd doesn't. A new changelog ends entries with `(#<issue>)`. Cite the issue a PR closes (its `closingIssuesReferences` from step 3), or the PR itself if it has none.
 * The links at the bottom are `[Unreleased]: https://github.com/<owner>/<name>/compare/vX.Y.Z...HEAD` and `[X.Y.Z]: https://github.com/<owner>/<name>/compare/vPREVIOUS...vX.Y.Z`.
 * For a prerelease, follow what the changelog already does. Wrap folds its prereleases into the stable entry: then leave `## [Unreleased]` and its link as they are, and only add or fix entries. With no precedent, give it its own entry.
 
