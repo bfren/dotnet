@@ -26,7 +26,7 @@ These match the shared `test.yml` workflow in bfren/dotnet. Before handing back 
 
 ## Style checking
 
-The build is the only style gate. `AnalysisLevel` is pinned (e.g. `11.0-recommended`) so a newer SDK can't add rules that fail CI, and `TreatWarningsAsErrors` is on when `CI=true`, so any warning fails CI while a local build only shows it. The exception is NU1901 (a low-severity vulnerability), which stays a warning: moderate and above fail. Run `dotnet build -warnaserror` to see exactly what CI will reject.
+The build is the only style gate, so CI calls the shared `test.yml` with `style: false`. `EnforceCodeStyleInBuild` is on, so the IDE rules below are reported by the build. `AnalysisLevel` is pinned (e.g. `11.0-recommended`) so a newer SDK can't add rules that fail CI, and `TreatWarningsAsErrors` is on when `CI=true`, so any warning fails CI while a local build only shows it. The exception is NU1901 (a low-severity vulnerability), which stays a warning: moderate and above fail. Run `dotnet build -warnaserror` to see exactly what CI will reject.
 
 Only a few rules are warnings: IDE0005 (unnecessary `using`), IDE0055 (formatting), IDE0060 (unused parameter), IDE1006 (naming), IDE0073 (file header), the CA rules in the pinned analysis level, and the compiler, nullability and XML doc warnings. Every other style preference is a suggestion: it shows in the editor and never fails anything. Use `dotnet format style` to apply fixes, not as a check. Add a pragma only for a single real exception.
 
