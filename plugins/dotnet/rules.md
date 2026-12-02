@@ -41,6 +41,10 @@ internal const LogLevel DefaultFailureLevel =
 
 A field with no initialiser stays on one line.
 
+## Wrap
+
+Load the `wrap` skill before writing, changing or reviewing code that uses Wrap, tests included.
+
 ## Culture
 
 Format and parse every value with an explicit culture, never the current one: pass it to `ToString`, `Convert.ToString`, `TryParse` and `string.Format`. Use `F.DefaultCulture` in code that references Wrap, otherwise `CultureInfo.InvariantCulture`. For string interpolation use `string.Create(culture, $"…")`, and with a `StringBuilder` append `Convert.ToString(value, culture)`, because plain `$"…"` and `Append(value)` use the current culture. Output must look the same on every server.
