@@ -50,10 +50,15 @@ git diff refs/tags/vPREVIOUS origin/<branch> -- . ':!.github' ':!Version' ':!CHA
 gh pr view <number> --json number,title,body,baseRefName
 ```
 
-Read the diff, not just the commit and PR messages. Find the PRs both ways, and use every PR either finds:
+Read the diff, not just the commit and PR messages. To find the PRs, list every PR merged since the tag, into any branch, and keep those whose merge commit is in `origin/<branch>` but not in the tag:
 
-* The `Merge pull request #N` commits. Stacked PRs merge into the branch below them, so `gh pr list --state merged --base <branch>` alone misses them.
-* `gh pr list --state merged --base <branch> --search "merged:>=<date>" --json number,title,mergeCommit`, with the tag's date (`git log -1 --format=%cI refs/tags/vPREVIOUS`). A PR merged through a stacked PR's merge commit has no merge commit of its own with its number. Drop any PR whose merge commit is already in the tag (`git merge-base --is-ancestor <oid> refs/tags/vPREVIOUS`): the date search also finds PRs merged just before the tag.
+```bash
+gh pr list --state merged --limit 200 --search "merged:>=<date>" --json number,title,body,mergeCommit   # <date>: git log -1 --format=%cI refs/tags/vPREVIOUS
+git merge-base --is-ancestor <oid> origin/<branch>      # must succeed
+git merge-base --is-ancestor <oid> refs/tags/vPREVIOUS  # must fail
+```
+
+Don't filter with `--base <branch>`, and don't rely on the `Merge pull request #N` commits: stacked PRs merge into the branch below them, and several can share one merge commit. The date search also finds PRs merged just before the tag, or into another branch such as `v1`, which the two checks drop.
 
 Sort each change into what package users see (public API, behaviour, target frameworks, package dependencies and metadata - for the changelog) and build or development work (workflows, tests, tools, workspace - for the release notes only).
 
@@ -66,9 +71,9 @@ If there are open PRs into `<branch>`, list them and ask whether to wait for the
 Every repository keeps a `CHANGELOG.md` in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format, as Wrap and Rnd do. If it's missing, create it with a short intro (as Wrap's) and this release's entry. Check that:
 
 * `## [Unreleased]` becomes `## [X.Y.Z] - <today>` (`date +%F`), with an empty `## [Unreleased]` above it.
-* The entry covers every user-facing change from step 3. Add what's missing, and fix entries the diff contradicts. Breaking entries start with `**Breaking:**`. Follow the changelog's own style, e.g. ending each entry with `(#PR)` as Wrap does but Rnd doesn't. A new changelog ends entries with `(#PR)`.
+* The entry covers every user-facing change from step 3. Add what's missing, and fix entries the diff contradicts. Breaking entries start with `**Breaking:**`. Follow the changelog's own style, e.g. ending each entry with `(#<issue>)` as Wrap does but Rnd doesn't. A new changelog ends entries with `(#<issue>)`. Cite the issue a PR closes, or the PR itself if it has none.
 * The links at the bottom are `[Unreleased]: https://github.com/<owner>/<name>/compare/vX.Y.Z...HEAD` and `[X.Y.Z]: https://github.com/<owner>/<name>/compare/vPREVIOUS...vX.Y.Z`.
-* For a prerelease, follow what the changelog already does (Wrap folds its prereleases into the stable entry). With no precedent, give it its own entry.
+* For a prerelease, follow what the changelog already does. Wrap folds its prereleases into the stable entry: then leave `## [Unreleased]` and its link as they are, and only add or fix entries. With no precedent, give it its own entry.
 
 Then the README. Check only the facts that step 3 changed, each against its source - not the whole README: install commands and versions, target frameworks, and examples of changed or removed members.
 
@@ -98,22 +103,22 @@ GitHub renders them, so write Markdown:
 **<Optional one-line summary>**
 
 ## Breaking changes
-* <Verb>ing ... (#PR)
+* <Verb>ing ... (#<issue>)
 
 ## Major updates
-* <Verb>ing ... (#PR)
+* <Verb>ing ... (#<issue>)
 
 ## Minor updates
-* <Verb>ing ... (#PR)
+* <Verb>ing ... (#<issue>)
 
 ## Documentation updates
-* <Verb>ing ... (#PR)
+* <Verb>ing ... (#<issue>)
 
 ## Build updates
-* <Verb>ing ... (#PR)
+* <Verb>ing ... (#<issue>)
 
 ## Development updates
-* <Verb>ing ... (#PR)
+* <Verb>ing ... (#<issue>)
 
 **Full Changelog**: [vPREVIOUS...vX.Y.Z](https://github.com/<owner>/<name>/compare/vPREVIOUS...vX.Y.Z)
 ```
@@ -124,7 +129,7 @@ GitHub renders them, so write Markdown:
   * **Documentation updates** - the README, XML doc comments and other documentation.
   * **Build updates** - workflows, packaging and publishing.
   * **Development updates** - tests, tools, analyzers and the workspace.
-* Every bullet starts with an -ing verb, has no full stop, and ends with `(#PR)`. Leave out empty sections, and CI experiments.
+* Every bullet starts with an -ing verb, has no full stop, and ends with `(#<issue>)`, citing the issue as the changelog does. Leave out empty sections, and CI experiments.
 * Always "updates", never "changes", except "Breaking changes".
 * For a prerelease, say what changed since the previous prerelease. For a stable release after prereleases, cover everything since the previous stable release, and say so (as Wrap v2.0.0 does).
 * `gh release view v11.0.1 -R bfren/rnd` and `gh release view v2.0.0 -R bfren/wrap` are good examples.
