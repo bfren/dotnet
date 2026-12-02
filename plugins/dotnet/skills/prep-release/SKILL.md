@@ -8,27 +8,29 @@ argument-hint: "[<folder> ...]"
 
 Run it in the repository you're releasing, which turns on the `dotnet` plugin in its `.claude/settings.json`. With no argument, prepare that repository. To prepare others in the same run, name their folders beside it (`../wrap`, `../rnd`, `../jeebs/v10`, `../merlin`, `../mileage`, `../rqlite`). bfren/dotnet has no releases, so it doesn't turn on the plugin.
 
-A release is a GitHub release, tagged `vX.Y.Z`, on `main` or on a maintenance branch such as Wrap's `v1`. A prerelease can also come from a feature branch whose PR is still open, as Rqlite's 2.0 betas come from `74-add-targeting-for-net-11`. Publishing it fires the repository's `publish.yml`: for most repositories that runs the shared `prepare.yml` (which reads the root `Version` file) and the `nuget-push` action, and Mileage builds a Docker image instead. There is no release PR.
+A release is a GitHub release, tagged `vX.Y.Z`, from `main`. Publishing it fires the repository's `publish.yml`: for most repositories that runs the shared `prepare.yml` (which reads the root `Version` file) and the `nuget-push` action, and Mileage builds a Docker image instead. There is no release PR.
 
-The release branch is `main` unless the user names another. A feature branch can only release prereleases: a stable release waits until its PR reaches `main`. Release from the top of the feature branch's stack, so no branch above it needs rebasing after the prep PR merges. `main` is protected (signed commits, PRs only), so the `Version`, `CHANGELOG.md` and README changes go in a prep PR (step 5).
+The skill runs on `main`. If the checkout is on any other branch, stop and tell the user that prep-release has to run on `main`. `main` is protected (signed commits, PRs only), so the `Version`, `CHANGELOG.md` and README changes go on a release branch cut from it, in a prep PR (steps 4 and 5).
 
-Running this skill is the user's request to create the prep issue, push the prep branch, open the prep PR and create or edit the draft release. Do nothing else: never merge a PR, create a tag, publish a release or push to the release branch. The user publishes the draft once the prep PR has merged.
+Running this skill is the user's request to create the prep issue, push the release branch, open the prep PR and create or edit the draft release. Do nothing else: never merge a PR, create a tag, publish a release or push to `main`. The user publishes the draft once the prep PR has merged.
 
 ## 1. Find the range and check the version
 
 ```bash
 cd <folder>   # only for another repository named as an argument
+git branch --show-current   # must be main: otherwise stop, as above
+git pull
 git fetch --tags --quiet
 gh repo view --json nameWithOwner -q .nameWithOwner                       # owner/name, for links
-git describe --tags --abbrev=0 --match 'v*' origin/<branch>                # the latest tag, vPREVIOUS
-git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' origin/<branch> # the latest stable tag
+git describe --tags --abbrev=0 --match 'v*' origin/main                # the latest tag, vPREVIOUS
+git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' origin/main # the latest stable tag
 git -c versionsort.suffix=- tag --sort=-v:refname | head -1               # the newest tag anywhere; the suffix sorts v2.0.0-rc.3 below v2.0.0
-git show origin/<branch>:Version
+git show origin/main:Version
 ```
 
-If the newest tag isn't `vPREVIOUS`, it is on another branch (`git branch -r --contains refs/tags/<tag>`), e.g. prereleases from a feature branch. Say which branch, and ask which one to release from.
+If the newest tag isn't `vPREVIOUS`, it is on another branch (`git branch -r --contains refs/tags/<tag>`), e.g. prereleases from a feature branch. Say which branch, and ask before going on.
 
-A branch can have the same name as a tag (e.g. `v1`), so use `refs/tags/vPREVIOUS` in the commands below. The range is `refs/tags/vPREVIOUS..origin/<branch>`. For a stable release after prereleases, use the latest stable tag instead, so the release covers every prerelease.
+A branch can have the same name as a tag (e.g. `v1`), so use `refs/tags/vPREVIOUS` in the commands below. The range is `refs/tags/vPREVIOUS..origin/main`. For a stable release after prereleases, use the latest stable tag instead, so the release covers every prerelease.
 
 Work out the next version from the changes (step 3): a breaking change is a major bump, new features a minor one, fixes a patch. Prereleases are `X.Y.Z-beta.N` or `X.Y.Z-rc.N`. If `Version` already holds the next version, check it fits. The new version must sort above `vPREVIOUS`: prerelease parts compare number by number, so `1.0.0-beta.1` is older than Merlin's date-based `1.0.0-beta.22120901`, and NuGet would treat it as older. Stop and ask if it doesn't fit, or if it isn't clear whether the next release is a prerelease.
 
@@ -47,39 +49,36 @@ For a dependency update, say which version it is and link to its release - don't
 ## 3. Read every change
 
 ```bash
-git log --format='%h %s%n%b' refs/tags/vPREVIOUS..origin/<branch>
-git diff --stat refs/tags/vPREVIOUS origin/<branch>
-git diff refs/tags/vPREVIOUS origin/<branch> -- . ':!.github' ':!Version' ':!CHANGELOG.md'
+git log --format='%h %s%n%b' refs/tags/vPREVIOUS..origin/main
+git diff --stat refs/tags/vPREVIOUS origin/main
+git diff refs/tags/vPREVIOUS origin/main -- . ':!.github' ':!Version' ':!CHANGELOG.md'
 gh pr view <number> --json number,title,body,baseRefName
 ```
 
-Read the diff, not just the commit and PR messages. To find the PRs, list every PR merged since the tag, into any branch, and keep those whose merge commit is in `origin/<branch>` but not in the tag:
+Read the diff, not just the commit and PR messages. To find the PRs, list every PR merged since the tag, into any branch, and keep those whose merge commit is in `origin/main` but not in the tag:
 
 ```bash
 gh pr list --state merged --limit 200 --search "merged:>=<date>" --json number,title,body,mergeCommit,closingIssuesReferences   # <date>: git log -1 --format=%cI refs/tags/vPREVIOUS
-git merge-base --is-ancestor <oid> origin/<branch>      # must succeed
+git merge-base --is-ancestor <oid> origin/main      # must succeed
 git merge-base --is-ancestor <oid> refs/tags/vPREVIOUS  # must fail
 ```
 
-Don't filter with `--base <branch>`, and don't rely on the `Merge pull request #N` commits: stacked PRs merge into the branch below them, and several can share one merge commit. The date search also finds PRs merged just before the tag, or into another branch such as `v1`, which the two checks drop.
-
-On a feature branch, the open PRs in its stack are in the release too: the branch's own PR and each one below it, found by following `baseRefName` down to `main` (`gh pr list --state open --json number,title,body,headRefName,baseRefName,closingIssuesReferences`). Read them as you read the merged ones.
+Don't filter with `--base main`, and don't rely on the `Merge pull request #N` commits: stacked PRs merge into the branch below them, and several can share one merge commit. The date search also finds PRs merged just before the tag, or into another branch such as `v1`, which the two checks drop.
 
 Sort each change into what users of the packages, or of the app, see (public API, behaviour, features, configuration, target frameworks, dependencies and package metadata - for the changelog) and build or development work (workflows, tests, tools, workspace - for the release notes only).
 
 If no change is user-facing, stop and say there is nothing to release. Ask whether to make a build-only release anyway: its changelog entry says so in one line.
 
-If there are open PRs into `<branch>` (above it in the stack, for a feature branch), list them and ask whether to wait for them or release without them.
+If there are open PRs into `main`, list them and ask whether to wait for them or release without them.
 
 ## 4. Changelog and README
 
-Make these changes in the prep worktree, never in the checkout the session started in. Follow "Issues, branches and stacked PRs" in the shared rules, with the base the release branch:
+Make these changes on a release branch cut from `main`:
 
-1. If a prep PR for this version is already open, work in its branch instead.
-2. Create an issue `Prepping for release vX.Y.Z`.
-3. In a worktree (`../<repo>-<issue>`), cut `<issue>-release-X.Y.Z` from `origin/<branch>` - not from the top of a stack, whose PRs aren't in this release (step 3).
+1. If a prep PR for this version is already open, switch to its branch (`git switch <its branch>`) and add to it.
+2. Otherwise create an issue `Prepping for release vX.Y.Z`, and cut the release branch from the `main` you pulled in step 1: `git switch -c <issue>-release-X.Y.Z`.
 
-If step 2 blocked the release, create no issue or branch: use a detached worktree instead (`git worktree add --detach ../<repo>-release-X.Y.Z origin/<branch>`), and leave its changes uncommitted for the report.
+If step 2 blocked the release, create no issue or branch: make the changes on `main` and leave them uncommitted for the report.
 
 Every repository keeps a `CHANGELOG.md` in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format, as Wrap and Rnd do. If it's missing, create it with a short intro (as Wrap's) and this release's entry. Check that:
 
@@ -92,7 +91,7 @@ Then the README. Check only the facts that step 3 changed, each against its sour
 
 ## 5. The prep PR
 
-In the worktree from step 4:
+On the release branch from step 4:
 
 1. Set `Version`, and commit only the prep files, signed. Add them first: a new `CHANGELOG.md` is untracked, and `git commit -- <path>` only takes tracked files.
 
@@ -102,7 +101,7 @@ In the worktree from step 4:
    ```
 
    Never bypass signing. If it times out, tell the user and retry when asked.
-2. Push, and open the PR with `--base <branch>`, `Closes #<issue>` and the release notes (step 6) in the body.
+2. Push (`git push -u origin HEAD`), and open the PR with `--base main`, `Closes #<issue>` and the release notes (step 6) in the body.
 
 Never merge it.
 
@@ -128,7 +127,7 @@ The notes reuse the changelog entry from step 4, so the two never disagree. GitH
 **Full Changelog**: [vPREVIOUS...vX.Y.Z](https://github.com/<owner>/<name>/compare/vPREVIOUS...vX.Y.Z)
 ```
 
-* Copy the entry's `###` sections (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`) and their entries word for word. To change the wording, change the changelog first. Make relative links absolute (`https://github.com/<owner>/<name>/blob/<branch>/<path>`), since they don't resolve in a release.
+* Copy the entry's `###` sections (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`) and their entries word for word. To change the wording, change the changelog first. Make relative links absolute (`https://github.com/<owner>/<name>/blob/main/<path>`), since they don't resolve in a release.
 * **Build and development updates** lists what the changelog leaves out: workflows, packaging, tests, tools and the workspace. Each bullet starts with an -ing verb, has no full stop, and ends with `(#<issue>)`. Leave out CI experiments, and the whole section when it's empty.
 * For a prerelease, cover what changed since the previous prerelease. Where the changelog folds prereleases into the stable entry (step 4), copy only the entries added since then. For a stable release after prereleases, cover everything since the previous stable release, and say so in the summary.
 
@@ -138,13 +137,13 @@ Write the notes to a temporary file outside the repository, then:
 
 ```bash
 gh release view vX.Y.Z --json isDraft   # a published release: stop, that version is out
-gh release create vX.Y.Z --draft --target <branch> --title vX.Y.Z --notes-file <file>   # add --prerelease for -beta and -rc
-gh release edit vX.Y.Z --target <branch> --notes-file <file>                            # if a draft already exists; add --prerelease or --prerelease=false to match the version
+gh release create vX.Y.Z --draft --target main --title vX.Y.Z --notes-file <file>   # add --prerelease for -beta and -rc
+gh release edit vX.Y.Z --target main --notes-file <file>                            # if a draft already exists; add --prerelease or --prerelease=false to match the version
 ```
 
-A draft doesn't fire `published`, and the tag is only created from the tip of `<branch>` when the user publishes it, after the prep PR has merged.
+A draft doesn't fire `published`, and the tag is only created from the tip of `main` when the user publishes it, after the prep PR has merged.
 
-Where `publish.yml` has a `dry_run` input, offer `gh workflow run publish.yml --ref <branch> -f dry_run=true` to check the NuGet login. Don't run it unasked.
+Where `publish.yml` has a `dry_run` input, offer `gh workflow run publish.yml --ref main -f dry_run=true` to check the NuGet login. Don't run it unasked.
 
 ## 8. Report
 
