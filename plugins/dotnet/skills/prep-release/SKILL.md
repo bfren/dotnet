@@ -1,12 +1,12 @@
 ---
 name: prep-release
 description: Prepare a bfren .NET repository for release - check every change since the last tag, the Version bump and prerelease dependencies, bring the changelog and README up to date in a prep PR, and write the release notes into a draft GitHub release. Use for "prep for release", "prepare <repo> for release", "get <repo> ready to release", /prep-release <repo>.
-argument-hint: "[<repo> ...]"
+argument-hint: "[<folder> ...]"
 ---
 
 # Prepare a repository for release
 
-Run from bfren/dotnet. Each argument is a sibling folder (`../wrap`, `../rnd`, `../jeebs/v10`, `../merlin`, `../mileage`, `../rqlite`). With no argument, use the current repository.
+Run it in the repository you're releasing, which turns on the `dotnet` plugin in its `.claude/settings.json`. With no argument, prepare that repository. To prepare others in the same run, name their folders beside it (`../wrap`, `../rnd`, `../jeebs/v10`, `../merlin`, `../mileage`, `../rqlite`). bfren/dotnet has no releases, so it doesn't turn on the plugin.
 
 A release is a GitHub release, tagged `vX.Y.Z`, on `main` or on a maintenance branch such as Wrap's `v1`. A prerelease can also come from a feature branch whose PR is still open, as Rqlite's 2.0 betas come from `74-add-targeting-for-net-11`. Publishing it fires the repository's `publish.yml`: for most repositories that runs the shared `prepare.yml` (which reads the root `Version` file) and the `nuget-push` action, and Mileage builds a Docker image instead. There is no release PR.
 
@@ -17,7 +17,7 @@ Running this skill is the user's request to create the prep issue, push the prep
 ## 1. Find the range and check the version
 
 ```bash
-cd ../<repo>
+cd <folder>   # only for another repository named as an argument
 git fetch --tags --quiet
 gh repo view --json nameWithOwner -q .nameWithOwner                       # owner/name, for links
 git describe --tags --abbrev=0 --match 'v*' origin/<branch>                # the latest tag, vPREVIOUS
