@@ -12,7 +12,7 @@ dotnet build <solution>.slnx --no-restore --configuration Debug -warnaserror
 dotnet test --solution <solution>.slnx --no-restore --no-build --configuration Debug
 ```
 
-These match the shared `test.yml` workflow in bfren/dotnet. The solution leaves the test projects and apps out of Release builds (`<Build Solution="Release|Any CPU" Project="false" />` in the `.slnx`), so build and test in Debug. Before handing back C# changes, build with `-warnaserror` and run the tests, and fix everything they report.
+These match the shared `test.yml` workflow in bfren/dotnet. The solution leaves the test projects and apps out of Release builds (`<Build Solution="Release|*" Project="false" />` in the `.slnx`, so on every platform), so build and test in Debug. Before handing back C# changes, build with `-warnaserror` and run the tests, and fix everything they report.
 
 ## EditorConfig
 
@@ -58,7 +58,7 @@ Format and parse every value with an explicit culture, never the current one: pa
 - xUnit v3 on Microsoft.Testing.Platform. One test project per `src` project, named `Tests.<Project>`, which can see that project's internals.
 - Test classes must be `public`, including the outer class of nested test classes: xUnit silently skips an `internal` class.
 - Use `// Arrange`, `// Act`, `// Assert`, `Rnd` for random values, NSubstitute for substitutes, and the `Wrap.*.Testing` helpers for Wrap values.
-- Pass `TestContext.Current.CancellationToken` where a method takes a token (xUnit1051).
+- Pass `TestContext.Current.CancellationToken` where a method takes a token (xUnit1051). In an NSubstitute check (`Received()`), pass `Arg.Any<CancellationToken>()` instead, so the check matches whatever token the code sent. Don't turn xUnit1051 off.
 
 ## Issues, branches and stacked PRs
 
