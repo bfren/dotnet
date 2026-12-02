@@ -27,8 +27,27 @@ jobs:
 ### Publishing to NuGet
 
 NuGet trusted publishing only accepts a login from a workflow file in the package's own repository, so publishing is split:
-`prepare` (shared, builds and uploads the `nupkgs` artifact) → `nuget` (in the repository: downloads `nupkgs`, `NuGet/login`, push) → `notify` (shared).
+`prepare` (shared, builds and uploads the `nupkgs` artifact) → `nuget` (in the repository: downloads `nupkgs`, then the `nuget-push` action) → `notify` (shared).
 The `nuget` job needs `id-token: write` and `packages: write`, and the repository needs `NUGET_USER` and `SLACK_WEBHOOK` secrets.
+
+The `nuget-push` action is a composite action, so its steps run in the repository's own job and NuGet accepts the login.
+It logs in with `NuGet/login` (pinned here, kept up to date by Dependabot) and pushes to NuGet and GitHub Packages.
+Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pushing), `github-token` (`github.token`).
+
+```yaml
+    steps:
+    -
+      uses: actions/download-artifact@v8
+      with:
+        name: nupkgs
+        path: ${{ env.PACKAGES_DIR }}
+    -
+      uses: bfren/dotnet/.github/actions/nuget-push@main
+      with:
+        packages-dir: ${{ env.PACKAGES_DIR }}
+        nuget-user: ${{ secrets.NUGET_USER }}
+        dry-run: ${{ inputs.dry_run }} # empty on release, so this pushes
+```
 
 ## Rulesets
 
