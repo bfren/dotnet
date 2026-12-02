@@ -67,7 +67,7 @@ Every piece of work has a GitHub issue, a branch and a PR, and PRs stack. Before
 
 Commit messages say what changed and why, start with an -ing verb, and end with ` - #<issue>`, e.g. `Removing the obsolete names - #182`.
 
-When a PR lower in the stack changes (a rebase, a fix after review), rebase the branches above it onto the new tip, top-down, and push with `--force-with-lease`. When a lower PR merges and its branch is deleted, GitHub moves the next PR's base to that PR's base.
+When a PR lower in the stack changes (a rebase, a fix after review), rebase the branches above it onto the new tip, top-down, and push with `--force-with-lease`. Ask "shall I switch to `<branch>`?" before switching to each branch above it. When a lower PR merges and its branch is deleted, GitHub moves the next PR's base to that PR's base.
 
 ## One work item per session
 
