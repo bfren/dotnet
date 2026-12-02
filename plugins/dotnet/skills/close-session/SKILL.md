@@ -32,11 +32,15 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$
 
 Check the branch still sits on its base: `git fetch`, then `git merge-base --is-ancestor origin/<base> HEAD`. If not (the PR below got new commits, or merged and GitHub retargeted this one), rebase onto `origin/<base>` and push with `--force-with-lease` (`rules.md` - "Issues, branches and stacked PRs").
 
+Earlier sessions may have ended without this skill, so also look at the repository's other worktrees (`git -C ../<repo> worktree list`): for each `<repo>-<issue>` one, check its PR's state. Note any whose PR has merged for step 4; leave the rest alone, as another session may be working in them.
+
+Read the issue too: if this PR doesn't finish it, note what is left for step 3 and step 5. If it's unclear why something in the branch was done, say so rather than guessing a reason.
+
 ## 2. Record decisions and lessons
 
 List the choices this session made that someone might undo, and the approaches it tried or seriously considered and dropped (a reverted commit, a fix that didn't work, an option rejected after testing). For each:
 
-- **About specific code**: check the code has a comment saying what and why. If not, add it in the worktree on the issue's branch.
+- **About specific code**: check the code has a comment saying what and why. If not, add it in the worktree on the issue's branch. If the PR has already merged, the comment is a follow-up for a new branch (step 5).
 - **A lasting rule for every .NET repository**: it belongs in `plugins/dotnet/rules.md` in bfren/dotnet. That is another work item, so don't change it here: give the user a brief for a new session (`rules.md` - "One work item per session").
 - **A rule for this repository only**: add it to the repository's `CLAUDE.md`.
 - **Needed by a follow-up**: put it in that follow-up's brief (step 5).
@@ -45,7 +49,7 @@ If none fits, leave it out. Don't commit these changes: list them in step 5 and 
 
 ## 3. Check the PR body
 
-The body must say what changed and why, which PR it stacks on (or that it is based on `main`), and `Closes #<issue>`. Compare it with the commits (`git log --oneline origin/<base>..`) and with anything the session changed after the PR was opened. If something is missing or stale, fix it with `gh pr edit <pr> --body-file <file>`, keeping the rest of the body, including its attribution line, as it is. A merged PR's body is left alone.
+The body must say what changed and why, which PR it stacks on (or that it is based on `main`), and `Closes #<issue>`. Compare it with the commits (`git log --oneline origin/<base>..`) and with anything the session changed after the PR was opened. If something is missing or stale, fix it with `gh pr edit <pr> --body-file <file>`, keeping the rest of the body, including its attribution line, as it is. Only claim what the commits or a command show. If the PR doesn't finish the issue (step 1), say in the body what is left and ask the user whether to keep `Closes #<issue>`. A merged PR's body is left alone.
 
 ## 4. Clean up
 
@@ -62,11 +66,14 @@ git -C ../<repo> fetch --prune
 
 If the PR hasn't merged, leave the worktree and branch in place and say so.
 
+Offer the same clean-up, with the same checks, for the other worktrees step 1 found whose PRs have merged, listing each folder and branch.
+
 ## 5. Hand over
 
 Give the user a short summary:
 
 - The PR link, its state and base, and CI on its latest commit.
 - Review threads still open, and anything uncommitted or unpushed (from step 1 and step 2), with the file for each.
-- Whether the worktree and branch were removed or left, and why.
+- Whether the worktree and branch were removed or left, and why, and the same for any other worktrees from step 4.
+- What the issue still needs, if this PR doesn't finish it.
 - Follow-ups: one line each. Work that needs its own issue gets a brief for a new session, naming the repository, the issue (or what it should say), the branch to cut from, and what done looks like.
