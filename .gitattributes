@@ -1,0 +1,2 @@
+# Store and check out text files with LF on every OS, as in every bfren .NET repository
+* text=auto eol=lf

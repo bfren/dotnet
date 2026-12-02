@@ -20,7 +20,7 @@ These match the shared `test.yml` workflow in bfren/dotnet. Before handing back 
 - **Line endings**: LF (`.editorconfig` and `.gitattributes`), so files written by tools that save LF need no conversion. Don't convert files to CRLF.
 - **Charset**: UTF-8.
 - **Trailing whitespace**: trimmed in every file type except Markdown, where two trailing spaces are a line break.
-- **File header**: every C# file in `src` and `apps` starts with the repository's two-line header (`// <Project>: …` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/<year>`), enforced by IDE0073.
+- **File header**: every C# file in `src` and `apps` starts with the repository's two-line header, e.g. `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`. The template is `file_header_template` in the `.editorconfig` in `src`, `tests` and `apps`; IDE0073 enforces it in `src` and `apps`.
 
 `.editorconfig` only holds settings that differ from the .NET defaults (`dotnet new editorconfig`).
 
@@ -62,13 +62,25 @@ Every piece of work has a GitHub issue, a branch and a PR, and PRs stack. Before
 
 1. **Issue:** look for an open issue that covers the work (`gh issue list --search "<words>"`). If there isn't one, create it with a short title and a body that says what and why.
 2. **Stack:** list the open PRs (`gh pr list --state open --json number,headRefName,baseRefName`). The top of the stack is the open PR whose branch is not the base of any other open PR. If there are no open PRs, the base is `main`. If there is more than one top, ask which to build on.
-3. **Branch:** if a branch for the issue already exists, work on it. Otherwise cut `<issue>-<slug>` (e.g. `183-remove-either`, with no `#`, which shells and URLs treat specially) from the top of the stack: `git fetch` first, and cut from `origin/<branch>`, never a stale local copy.
-4. **PR:** open it with `--base` set to the branch you cut from, and say in the body which PR it stacks on. Write `Closes #<issue>` in the body, but note that GitHub only closes the issue once the change reaches `main`.
+3. **Branch:** if a branch for the issue already exists, work on it. Otherwise cut `<issue>-<slug>` (e.g. `183-remove-either`, with no `#`, which shells and URLs treat specially) from the top of the stack with `gh issue develop <issue> --name <issue>-<slug> --base <top-of-stack> --checkout`, which creates the branch on GitHub already linked to the issue and switches the checkout to it. Don't cut the branch with `git` alone: GitHub only reads `Closes #<issue>` when the PR's base is `main`, so a stacked PR on an unlinked branch has no link to its issue until it is retargeted. The linked branch shows in the issue's Development panel; the PR's own Development sidebar still shows no issue until its base is `main`.
+4. **PR:** open it with `--base` set to the branch you cut from, and say in the body which PR it stacks on. Write `Closes #<issue>` in the body as well: it closes the issue once the change reaches `main`.
 
 Commit messages say what changed and why, start with an -ing verb, and end with ` - #<issue>`, e.g. `Removing the obsolete names - #182`.
 
-When a PR lower in the stack changes (a rebase, a fix after review), rebase the branches above it onto the new tip, top-down, and push with `--force-with-lease`. When a lower PR merges and its branch is deleted, GitHub moves the next PR's base to that PR's base.
+When a PR lower in the stack changes (a rebase, a fix after review), rebase the branches above it onto the new tip, top-down, and push with `--force-with-lease`. Ask "shall I switch to `<branch>`?" before switching to each branch above it. When a lower PR merges and its branch is deleted, GitHub moves the next PR's base to that PR's base.
+
+## One work item per session
+
+Each issue is worked in its own Claude Code session, so no session's context window fills up with earlier work.
+
+- When asked for work that needs a new issue, and this session has already worked on a different issue, don't do it here. Start a new session for it (in the Claude desktop app, start one with a brief; elsewhere, give the user the brief to paste into a new session). The brief names the repository, the issue (or what it should say), the branch to cut from, and what done looks like, so the new session doesn't need this one's history.
+- Stay in this session for anything about its own issue or PR: review fixes, rebases, CI failures, questions.
+- Each session works on its issue's branch in the repository's own checkout, not in a git worktree. Sessions share that checkout, so only one session at a time changes a repository's files. Once its PR merges, switch to `main`, pull, and delete the local branch.
+- Questions that change nothing (explaining code, checking a PR's state) don't need a new session.
+- Close a session with the `close-session` skill (`/close-session`): it checks the PR, records decisions and lessons, and switches back to `main` and deletes the branch once the PR has merged.
 
 ## Before acting
+
+Prepare releases with the `prep-release` skill (`/prep-release`). Only the user publishes a release: never tag, publish or merge a prep PR.
 
 Ask first before deleting files or branches, resetting history, force-pushing (except rebasing stacked branches as above), changing CI workflows, or pushing to `main`.
