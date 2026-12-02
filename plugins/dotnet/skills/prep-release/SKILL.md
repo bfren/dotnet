@@ -97,42 +97,29 @@ Never merge it.
 
 ## 6. Release notes
 
-GitHub renders them, so write Markdown:
+The notes reuse the changelog entry from step 4, so the two never disagree. GitHub renders them, so write Markdown:
 
 ```markdown
 **<Optional one-line summary>**
 
-## Breaking changes
-* <Verb>ing ... (#<issue>)
+### Added
 
-## Major updates
-* <Verb>ing ... (#<issue>)
+- <the changelog entries, copied as they are>
 
-## Minor updates
-* <Verb>ing ... (#<issue>)
+### Changed
 
-## Documentation updates
-* <Verb>ing ... (#<issue>)
+- ...
 
-## Build updates
-* <Verb>ing ... (#<issue>)
+## Build and development updates
 
-## Development updates
 * <Verb>ing ... (#<issue>)
 
 **Full Changelog**: [vPREVIOUS...vX.Y.Z](https://github.com/<owner>/<name>/compare/vPREVIOUS...vX.Y.Z)
 ```
 
-* Sort each change by what it touches:
-  * **Breaking changes** - anything that makes users change their code or configuration.
-  * **Major / Minor updates** - the packages themselves: Major for the most important changes, Minor for the rest.
-  * **Documentation updates** - the README, XML doc comments and other documentation.
-  * **Build updates** - workflows, packaging and publishing.
-  * **Development updates** - tests, tools, analyzers and the workspace.
-* Every bullet starts with an -ing verb, has no full stop, and ends with `(#<issue>)`, citing the issue as the changelog does. Leave out empty sections, and CI experiments.
-* Always "updates", never "changes", except "Breaking changes".
-* For a prerelease, say what changed since the previous prerelease. For a stable release after prereleases, cover everything since the previous stable release, and say so (as Wrap v2.0.0 does).
-* `gh release view v11.0.1 -R bfren/rnd` and `gh release view v2.0.0 -R bfren/wrap` are good examples.
+* Copy the entry's `###` sections (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`) and their entries word for word. To change the wording, change the changelog first.
+* **Build and development updates** lists what the changelog leaves out: workflows, packaging, tests, tools and the workspace. Each bullet starts with an -ing verb, has no full stop, and ends with `(#<issue>)`. Leave out CI experiments, and the whole section when it's empty.
+* For a prerelease, cover what changed since the previous prerelease. Where the changelog folds prereleases into the stable entry (step 4), copy only the entries added since then. For a stable release after prereleases, cover everything since the previous stable release, and say so in the summary.
 
 ## 7. Draft release
 
