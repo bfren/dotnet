@@ -75,7 +75,7 @@ Each issue is worked in its own Claude Code session, so no session's context win
 
 - When asked for work that needs a new issue, and this session has already worked on a different issue, don't do it here. Start a new session for it (in the Claude desktop app, start one with a brief; elsewhere, give the user the brief to paste into a new session). The brief names the repository, the issue (or what it should say), the branch to cut from, and what done looks like, so the new session doesn't need this one's history.
 - Stay in this session for anything about its own issue or PR: review fixes, rebases, CI failures, questions.
-- Each session works in its own git worktree beside the checkout (`<repo>-<issue>`, e.g. `../wrap-208`), so sessions never change each other's files or the user's checkout. Once its PR merges, remove the worktree and delete the local branch.
+- Each session works on its issue's branch in the repository's own checkout, not in a git worktree. Sessions share that checkout, so only one session at a time changes a repository's files. Once its PR merges, switch to `main`, pull, and delete the local branch.
 - Questions that change nothing (explaining code, checking a PR's state) don't need a new session.
 
 ## Before acting
