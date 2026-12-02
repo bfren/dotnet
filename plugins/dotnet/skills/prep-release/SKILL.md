@@ -8,9 +8,9 @@ argument-hint: "[<repo> ...]"
 
 Run from bfren/dotnet. Each argument is a sibling folder (`../wrap`, `../rnd`, `../jeebs/v10`, `../merlin`, `../mileage`, `../rqlite`). With no argument, use the current repository.
 
-A release is a GitHub release, tagged `vX.Y.Z`, on `main` or on a maintenance branch such as Wrap's `v1`. Publishing it fires the repository's `publish.yml`: for most repositories that runs the shared `prepare.yml` (which reads the root `Version` file) and the `nuget-push` action, and Mileage builds a Docker image instead. There is no release PR.
+A release is a GitHub release, tagged `vX.Y.Z`, on `main` or on a maintenance branch such as Wrap's `v1`. A prerelease can also come from a feature branch whose PR is still open, as Rqlite's 2.0 betas come from `74-add-targeting-for-net-11`. Publishing it fires the repository's `publish.yml`: for most repositories that runs the shared `prepare.yml` (which reads the root `Version` file) and the `nuget-push` action, and Mileage builds a Docker image instead. There is no release PR.
 
-The release branch is `main` unless the user names another. `main` is protected (signed commits, PRs only), so the `Version`, `CHANGELOG.md` and README changes go in a prep PR (step 5).
+The release branch is `main` unless the user names another. A feature branch can only release prereleases: a stable release waits until its PR reaches `main`. Release from the top of the feature branch's stack, so no branch above it needs rebasing after the prep PR merges. `main` is protected (signed commits, PRs only), so the `Version`, `CHANGELOG.md` and README changes go in a prep PR (step 5).
 
 Running this skill is the user's request to create the prep issue, push the prep branch, open the prep PR and create or edit the draft release. Do nothing else: never merge a PR, create a tag, publish a release or push to the release branch. The user publishes the draft once the prep PR has merged.
 
@@ -22,8 +22,11 @@ git fetch --tags --quiet
 gh repo view --json nameWithOwner -q .nameWithOwner                       # owner/name, for links
 git describe --tags --abbrev=0 --match 'v*' origin/<branch>                # the latest tag, vPREVIOUS
 git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' origin/<branch> # the latest stable tag
-cat Version
+git tag --sort=-v:refname | head -1                                        # the newest tag anywhere
+git show origin/<branch>:Version
 ```
+
+If the newest tag isn't `vPREVIOUS`, it is on another branch (`git branch -r --contains refs/tags/<tag>`), e.g. prereleases from a feature branch. Say which branch, and ask which one to release from.
 
 A branch can have the same name as a tag (e.g. `v1`), so use `refs/tags/vPREVIOUS` in the commands below. The range is `refs/tags/vPREVIOUS..origin/<branch>`. For a stable release after prereleases, use the latest stable tag instead, so the release covers every prerelease.
 
@@ -60,11 +63,13 @@ git merge-base --is-ancestor <oid> refs/tags/vPREVIOUS  # must fail
 
 Don't filter with `--base <branch>`, and don't rely on the `Merge pull request #N` commits: stacked PRs merge into the branch below them, and several can share one merge commit. The date search also finds PRs merged just before the tag, or into another branch such as `v1`, which the two checks drop.
 
+On a feature branch, the open PRs in its stack are in the release too: the branch's own PR and each one below it, found by following `baseRefName` down to `main` (`gh pr list --state open --json number,title,body,headRefName,baseRefName,closingIssuesReferences`). Read them as you read the merged ones.
+
 Sort each change into what users of the packages, or of the app, see (public API, behaviour, features, configuration, target frameworks, dependencies and package metadata - for the changelog) and build or development work (workflows, tests, tools, workspace - for the release notes only).
 
 If no change is user-facing, stop and say there is nothing to release. Ask whether to make a build-only release anyway: its changelog entry says so in one line.
 
-If there are open PRs into `<branch>`, list them and ask whether to wait for them or release without them.
+If there are open PRs into `<branch>` (above it in the stack, for a feature branch), list them and ask whether to wait for them or release without them.
 
 ## 4. Changelog and README
 
