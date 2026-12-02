@@ -1,0 +1,48 @@
+# A composite action, not a reusable workflow: its steps run in the caller's job, so the OIDC token names the caller's
+# own workflow file, which NuGet trusted publishing requires. The caller's job needs `id-token: write` and `packages: write`.
+
+name: NuGet push
+description: Log in to NuGet with trusted publishing, then push packages to NuGet and GitHub Packages
+
+inputs:
+  packages-dir:
+    description: Folder holding the .nupkg files
+    required: true
+  nuget-user:
+    description: NuGet username (pass secrets.NUGET_USER - a composite action cannot read secrets itself)
+    required: true
+  dry-run:
+    description: "'true' logs in without pushing (empty or 'false' pushes)"
+    required: false
+    default: "false"
+  github-token:
+    description: Token for GitHub Packages
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+  -
+    name: NuGet login
+    uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+    id: login
+    with:
+      user: ${{ inputs.nuget-user }}
+  -
+    if: inputs.dry-run != 'true'
+    name: Push
+    shell: bash
+    env: # keys go through env, not ${{ }} in the script, so they are never part of the script text
+      NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+      GITHUB_TOKEN: ${{ inputs.github-token }}
+      PACKAGES_DIR: ${{ inputs.packages-dir }}
+    run: |
+      dotnet nuget push "$PACKAGES_DIR/*.nupkg" \
+        --skip-duplicate \
+        --api-key "$NUGET_API_KEY" \
+        --source https://api.nuget.org/v3/index.json
+      dotnet nuget push "$PACKAGES_DIR/*.nupkg" \
+        --skip-duplicate \
+        --api-key "$GITHUB_TOKEN" \
+        --source "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json"
