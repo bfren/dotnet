@@ -12,7 +12,7 @@ dotnet build <solution>.slnx --no-restore --configuration Debug -warnaserror
 dotnet test --solution <solution>.slnx --no-restore --no-build --configuration Debug
 ```
 
-These match the shared `test.yml` workflow in bfren/dotnet. Before handing back C# changes, build with `-warnaserror` and run the tests, and fix everything they report.
+These match the shared `test.yml` workflow in bfren/dotnet. The solution leaves the test projects and apps out of Release builds (`<Build Solution="Release|Any CPU" Project="false" />` in the `.slnx`), so build and test in Debug. Before handing back C# changes, build with `-warnaserror` and run the tests, and fix everything they report.
 
 ## EditorConfig
 
@@ -20,7 +20,7 @@ These match the shared `test.yml` workflow in bfren/dotnet. Before handing back 
 - **Line endings**: LF (`.editorconfig` and `.gitattributes`), so files written by tools that save LF need no conversion. Don't convert files to CRLF.
 - **Charset**: UTF-8.
 - **Trailing whitespace**: trimmed in every file type except Markdown, where two trailing spaces are a line break.
-- **File header**: every C# file in `src` and `apps` starts with the repository's two-line header, e.g. `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`. The template is `file_header_template` in the `.editorconfig` in `src`, `tests` and `apps`; IDE0073 enforces it in `src` and `apps`.
+- **File header**: every C# file in `src` and `apps` starts with the repository's two-line header, e.g. `// Wrap: Functional Monads for .NET` / `// Copyright (c) bfren - licensed under https://mit.bfren.dev/2019`. The template is `file_header_template` in the `.editorconfig` in `src`, `tests` and `apps`; IDE0073 is an error in `src` and `apps`, so a missing or wrong header fails every build there.
 
 `.editorconfig` only holds settings that differ from the .NET defaults (`dotnet new editorconfig`).
 
@@ -28,7 +28,7 @@ These match the shared `test.yml` workflow in bfren/dotnet. Before handing back 
 
 The build is the only style gate, so CI calls the shared `test.yml` with `style: false`. `EnforceCodeStyleInBuild` is on, so the IDE rules below are reported by the build. `AnalysisLevel` is pinned (e.g. `11.0-recommended`) so a newer SDK can't add rules that fail CI, and `TreatWarningsAsErrors` is on when `CI=true`, so any warning fails CI while a local build only shows it. The exception is NU1901 (a low-severity vulnerability), which stays a warning: moderate and above fail. Run `dotnet build -warnaserror` to see exactly what CI will reject.
 
-Only a few rules are warnings: IDE0005 (unnecessary `using`), IDE0055 (formatting), IDE0060 (unused parameter), IDE1006 (naming), IDE0073 (file header), the CA rules in the pinned analysis level, and the compiler, nullability and XML doc warnings. Every other style preference is a suggestion: it shows in the editor and never fails anything. Use `dotnet format style` to apply fixes, not as a check. Add a pragma only for a single real exception.
+Only a few rules are warnings: IDE0005 (unnecessary `using`), IDE0055 (formatting), IDE0060 (unused parameter), IDE1006 (naming), the CA rules in the pinned analysis level, and the compiler, nullability and XML doc warnings. Every other style preference is a suggestion: it shows in the editor and never fails anything. Use `dotnet format style` to apply fixes, not as a check. Add a pragma only for a single real exception.
 
 ## Layout
 
@@ -75,7 +75,7 @@ Each issue is worked in its own Claude Code session, so no session's context win
 
 - When asked for work that needs a new issue, and this session has already worked on a different issue, don't do it here. Start a new session for it (in the Claude desktop app, start one with a brief; elsewhere, give the user the brief to paste into a new session). The brief names the repository, the issue (or what it should say), the branch to cut from, and what done looks like, so the new session doesn't need this one's history.
 - Stay in this session for anything about its own issue or PR: review fixes, rebases, CI failures, questions.
-- Each session works on its issue's branch in the repository's own checkout, not in a git worktree. Sessions share that checkout, so only one session at a time changes a repository's files. Once its PR merges, switch to `main`, pull, and delete the local branch.
+- Each session works on its issue's branch in the repository's own checkout, not in a git worktree. Sessions share that checkout, so only one session at a time changes a repository's files. Once its PR merges, `close-session` asks before switching to `main` and deleting the local branch.
 - Questions that change nothing (explaining code, checking a PR's state) don't need a new session.
 - Close a session with the `close-session` skill (`/close-session`): it checks the PR, records decisions and lessons, and switches back to `main` and deletes the branch once the PR has merged.
 

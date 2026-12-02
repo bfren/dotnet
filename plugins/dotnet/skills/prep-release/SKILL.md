@@ -78,10 +78,10 @@ If there are open PRs into `<branch>`, list them and ask whether to wait for the
 
 Make these changes on a release branch cut from `<branch>`. Its name holds the version, so settle that first: if steps 1 and 3 don't make it obvious (`Version` isn't bumped yet and the changes could fit more than one bump, or it isn't clear whether this is a prerelease), ask the user which version to use before cutting the branch.
 
-1. If a prep PR for this version is already open, switch to its branch (`git switch <its branch>`, then `git pull`) and add to it.
+1. If a prep PR for this version is already open, ask "shall I switch to `<its branch>`?", then on a yes `git switch <its branch>`, `git pull`, and add to it.
 2. Otherwise create an issue `Prepping for release vX.Y.Z`, and cut the release branch from the `<branch>` you pulled in step 1: `git switch -c <issue>-release-X.Y.Z`.
 
-If step 2 blocked the release, create no issue or branch: make the changes on `<branch>` and leave them uncommitted for the report.
+If step 2 blocked the release, create no issue or branch and change no files: sessions share the checkout, so uncommitted changes on `<branch>` would follow the next session that switches branches. Write the changelog entry and README changes into the report (step 8) instead.
 
 Every repository keeps a `CHANGELOG.md` in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format, as Wrap and Rnd do. If it's missing, create it with a short intro (as Wrap's) and this release's entry. Check that:
 
@@ -152,7 +152,7 @@ Where `publish.yml` has a `dry_run` input, offer `gh workflow run publish.yml --
 
 For each repository give the release notes in a code block, and list:
 
-* what was changed (files, and what was added to the changelog or README)
+* what was changed (files, and what was added to the changelog or README), or for a blocked release the changelog entry and README changes it will need
 * every check that failed, was skipped or could not be run, and why
 * the prep PR link and the draft release link
 * what's left before publishing - e.g. merging the prep PR, a blocking prerelease dependency, open PRs left out, and changing the changelog's release date if it is published on a later day
