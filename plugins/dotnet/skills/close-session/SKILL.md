@@ -50,7 +50,7 @@ If none fits, leave it out. Don't commit these changes: list them in step 5 and 
 
 ## 3. Check the PR body
 
-The body must say what changed and why, which PR it stacks on (or that it is based on `main`), and `Closes #<issue>`. Compare it with the commits (`git log --oneline origin/<base>..`) and with anything the session changed after the PR was opened. If something is missing or stale, fix it with `gh pr edit <pr> --body-file <file>`, keeping the rest of the body, including its attribution line, as it is. Only claim what the commits or a command show. If the PR's base isn't `main` and `gh issue develop --list <issue>` doesn't list its branch, the PR shows no linked issue until it is retargeted: tell the user to link the issue in the PR's Development sidebar. If the PR doesn't finish the issue (step 1), say in the body what is left and ask the user whether to keep `Closes #<issue>`. A merged PR's body is left alone.
+The body must say what changed and why, which PR it stacks on (or that it is based on `main`), and `Closes #<issue>`. Compare it with the commits (`git log --oneline origin/<base>..`) and with anything the session changed after the PR was opened. If something is missing or stale, fix it with `gh pr edit <pr> --body-file <file>`, keeping the rest of the body, including its attribution line, as it is. Only claim what the commits or a command show. If the PR's base isn't `main` and `gh issue develop --list <issue>` doesn't list its branch, nothing on GitHub links the PR to its issue until it is retargeted: say so in the hand-over (step 5). If the PR doesn't finish the issue (step 1), say in the body what is left and ask the user whether to keep `Closes #<issue>`. A merged PR's body is left alone.
 
 ## 4. Clean up
 
