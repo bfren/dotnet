@@ -49,6 +49,10 @@ Load the `wrap` skill before writing, changing or reviewing code that uses Wrap,
 
 Format and parse every value with an explicit culture, never the current one: pass it to `ToString`, `Convert.ToString`, `TryParse` and `string.Format`. Use `F.DefaultCulture` in code that references Wrap, otherwise `CultureInfo.InvariantCulture`. For string interpolation use `string.Create(culture, $"…")`, and with a `StringBuilder` append `Convert.ToString(value, culture)`, because plain `$"…"` and `Append(value)` use the current culture. Output must look the same on every server.
 
+## Embedded files
+
+Don't embed files in a `.resx` as `ResXFileRef` entries: C# Dev Kit on macOS empties `Resources.Designer.cs` for them, even with forward-slash paths (bfren/rnd#291). Add the file to the project with `<EmbeddedResource Include="…" LogicalName="…" />` and read it with `Assembly.GetManifestResourceStream("<LogicalName>")`.
+
 ## XML doc comments
 
 `GenerateDocumentationFile` is on and the comments become the NuGet IntelliSense text, so they must be accurate. Use the `xml-docs` skill whenever you write or correct `///` comments. The repository's `CLAUDE.md` lists behaviour that is intended and must be documented, not reported.
