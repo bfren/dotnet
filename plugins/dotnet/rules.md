@@ -75,6 +75,8 @@ Commit messages say what changed and why, start with an -ing verb, and end with 
 
 When a PR lower in the stack changes (a rebase, a fix after review), rebase the branches above it onto the new tip, top-down, and push with `--force-with-lease`. Ask "shall I switch to `<branch>`?" before switching to each branch above it. When a lower PR merges and its branch is deleted, GitHub moves the next PR's base to that PR's base.
 
+**Decisions** are GitHub issues while they are open, not notes in `.md` files, so `gh search issues --owner bfren --label decision --state open` lists every one. Open a decision as an issue labelled `decision` in the repository whose files it would change; one that affects every repository goes in bfren/dotnet. Follow-up work in other repositories gets its own issues that link back to it. The commit that settles it writes the outcome, with a short why and a link to the issue, into `rules.md` or a skill (shared) or the repository's `CLAUDE.md` or design doc (one repository). A design doc keeps at most a one-line `Open: #<issue>` pointer to a decision that is still open.
+
 ## One work item per session
 
 Each issue is worked in its own Claude Code session, so no session's context window fills up with earlier work.
