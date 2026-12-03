@@ -11,7 +11,7 @@ argument-hint: "[all | <repo> ...]"
 - **In bfren/dotnet** (its root holds `dotnet.code-workspace`): the argument picks the repositories. `all` is every folder in `dotnet.code-workspace`, bfren/dotnet included. Otherwise match each name, ignoring case, against a folder's `name` or the last part of its `path` (`wrap` is `../wrap`, `jeebs` is `../jeebs/v10`). With no argument, or a name that matches nothing, ask which and stop.
 - **In any other repository**: act on that repository only. If an argument was given, say it was ignored.
 
-Running this skill is the user's request, for each of those repositories, to switch from a merged branch back to its base, pull, and delete local branches whose PRs have merged, after the checks below. Nothing else: never commit, push, stash, reset or delete a remote branch.
+Running this skill is the user's request, for each of those repositories, to switch from a merged branch back to its base, pull, delete local branches whose PRs have merged, after the checks below, and add the `decision` label where it is missing. Nothing else: never commit, push, stash, reset or delete a remote branch.
 
 ## For each repository
 
@@ -46,6 +46,14 @@ Squash and rebase merges leave the branch looking unmerged to git, which is why 
   If there is uncommitted work, leave the branch checked out and report it.
 - **Anything else** (an open PR, no PR, `gone` with no merged PR, or a tip that differs from the PR's head): leave it. Another session may be working on it.
 
+### The decision label
+
+Decisions are tracked as issues labelled `decision` (`rules.md` - "Issues, branches and stacked PRs"), so every repository needs the label. If `gh label list --search decision` doesn't list it, create it as bfren/dotnet has it:
+
+```bash
+gh label create decision --color 5319e7 --description "An open choice: settle it, then write the outcome into the docs"
+```
+
 ### Other local branches
 
 Delete each merged branch with `git branch -D <branch>`. Leave every other branch, including branches with no upstream, and list them in the report.
@@ -54,4 +62,4 @@ If `git pull --ff-only` fails (the local branch and GitHub have diverged), stop 
 
 ## Report
 
-One line per repository: the branch it is on now, what was pulled (`<old>..<new>`, or up to date), branches deleted, and branches left with the reason for each. Then list anything that needs the user: uncommitted work, diverged branches, `gone` branches with no merged PR.
+One line per repository: the branch it is on now, what was pulled (`<old>..<new>`, or up to date), branches deleted, and branches left with the reason for each. Then the open decisions across every repository (`gh search issues --owner bfren --label decision --state open`), one line each with the repository and issue. Then list anything that needs the user: uncommitted work, diverged branches, `gone` branches with no merged PR.

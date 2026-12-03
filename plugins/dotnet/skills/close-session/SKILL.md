@@ -46,6 +46,8 @@ List the choices this session made that someone might undo, and the approaches i
 - **A rule for this repository only**: add it to the repository's `CLAUDE.md` on the issue's branch. If the PR has already merged, the branch is about to be deleted (step 4), so it is a follow-up for a new branch instead (step 5).
 - **Needed by a follow-up**: put it in that follow-up's brief (step 5).
 
+If the PR settles a decision issue (labelled `decision`, `rules.md` - "Issues, branches and stacked PRs"), check that its commits write the outcome, with a short why and a link to the issue, into `rules.md`, a skill, the repository's `CLAUDE.md` or a design doc, and remove any `Open: #<issue>` pointer. If they don't, add it on the issue's branch before the PR merges and closes the issue; if it has already merged, it is a follow-up (step 5).
+
 If none fits, leave it out. Don't commit these changes: list them in step 5 and let the user decide.
 
 ## 3. Check the PR body
