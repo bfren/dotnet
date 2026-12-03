@@ -1,6 +1,6 @@
 # bfren .NET conventions
 
-These rules come from the `dotnet` plugin in bfren/dotnet and hold in every bfren .NET repository. The repository's own `CLAUDE.md` adds its specifics (project overview, target frameworks, file header text, intended behaviour) and wins where it differs.
+These rules come from the `dotnet` plugin in bfren/dotnet and hold in every bfren .NET repository. The repository's own `CLAUDE.md` adds its specifics (project overview, target frameworks, intended behaviour) and wins where it differs.
 
 ## Building and testing
 
@@ -55,6 +55,8 @@ Format and parse every value with an explicit culture, never the current one: pa
 
 ## Tests
 
+- To fix a bug, first add a test that reproduces it and fails, then make it pass.
+- When adding or changing a feature, add or update its tests in the matching test project.
 - xUnit v3 on Microsoft.Testing.Platform. One test project per `src` project, named `Tests.<Project>`, which can see that project's internals.
 - Test classes must be `public`, including the outer class of nested test classes: xUnit silently skips an `internal` class.
 - Use `// Arrange`, `// Act`, `// Assert`, `Rnd` for random values, NSubstitute for substitutes, and the `Wrap.*.Testing` helpers for Wrap values.
