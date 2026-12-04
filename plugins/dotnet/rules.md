@@ -81,6 +81,14 @@ When a PR lower in the stack changes (a rebase, a fix after review), rebase the 
 
 **Decisions** are GitHub issues while they are open, not notes in `.md` files, so `gh search issues --owner bfren --label decision --state open` lists every one. Open a decision as an issue labelled `decision` in the repository whose files it would change; one that affects every repository goes in bfren/dotnet. Follow-up work in other repositories gets its own issues that link back to it. The commit that settles it writes the outcome, with a short why and a link to the issue, into `rules.md` or a skill (shared) or the repository's `CLAUDE.md` or design doc (one repository). A design doc keeps at most a one-line `Open: #<issue>` pointer to a decision that is still open.
 
+Each part of a decision has one home (#38):
+
+- **The issue holds the question and its answer:** the question, the options and sketches, the discussion, then a closing comment `Decided: <outcome>, because <why>`. The PR that records it says `Closes #<issue>`.
+- **The PR holds the evidence for the change:** what changed, the tests that pin it, and any measurements.
+- **The doc holds the current outcome:** one short entry per decision (the outcome, a sentence or two of why, the tests, the issue link), and at most the one-line `Open: #<issue>` pointer while it is open. Don't repeat the reasoning or evidence there.
+
+The answer goes on the issue rather than the PR because some decisions change no code and have no PR, one PR can settle several decisions and one decision can take several PRs, and PR bodies get rewritten as stacks are rebased while closed issue comments stay put. `gh search issues --owner bfren --label decision --state closed reason:completed` then lists every settled decision with its outcome.
+
 ## One work item per session
 
 Each issue is worked in its own Claude Code session, so no session's context window fills up with earlier work.
