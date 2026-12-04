@@ -12,7 +12,7 @@ background: false
 
 This skill runs as a forked subagent: it can't see the conversation that started it and can't ask the user anything. Everything it needs is here: the argument below and the repository it starts in (the current directory). Its final message is the report (see "Report"), which the main conversation passes on to the user, so end with the report and nothing after it.
 
-The argument: `$ARGUMENTS`
+The argument (empty if none was given): $ARGUMENTS
 
 ## Which repositories
 
@@ -23,7 +23,7 @@ Running this skill is the user's request, for each of those repositories, to swi
 
 ## For each repository
 
-Run the commands in the repository's folder (`cd <folder>`), so `gh` picks the right repository.
+Run every command in the repository's folder, so `git` and `gh` act on the right repository. The shell goes back to the starting folder after each command, so a `cd` on its own doesn't last: start every command with `cd <folder> &&`, e.g. `cd ../wrap && git fetch --prune`.
 
 ```bash
 git status --porcelain     # uncommitted work: anything printed blocks a switch
@@ -39,6 +39,8 @@ git rev-parse <branch>     # must equal headRefOid, or the branch has commits th
 ```
 
 Squash and rebase merges leave the branch looking unmerged to git, which is why the check goes through the PR.
+
+`git branch -D` deletes commits that exist nowhere else, so never run it on a branch until both commands above have run for it and `git rev-parse <branch>` has printed exactly the PR's `headRefOid`. If either command wasn't run, or the two SHAs differ in any character, the branch is not a merged branch: leave it.
 
 ### The checked-out branch
 
