@@ -51,14 +51,16 @@ If the PR changes C# and the checkout is on its branch, build and test as `rules
 
 ## 3. Check correctness
 
-Run `/code-review` for correctness bugs on the reviewed commit. On the PR's branch, give it the branch as the target (`/code-review <branch>`), so unpushed commits are included; otherwise give it the PR (`/code-review <pr>`). Pass on an effort level only if the user gave one, and never with `--comment` or `--fix`: this skill posts one comment of its own and fixes nothing unasked. Drop any finding that repeats a rules finding from step 2, then sort the rest:
+Run `/code-review` for correctness bugs on the reviewed commit. On the PR's branch, give it the branch as the target (`/code-review <branch>`), so unpushed commits are included; otherwise give it the PR (`/code-review <pr>`). Pass on an effort level only if the user gave one, and never with `--comment` or `--fix`: this skill posts one comment of its own and fixes nothing unasked. Drop any finding that repeats a rules finding from step 2.
+
+Check each of the rest yourself before sorting it: open the cited lines and any file the finding says is or isn't involved, and confirm the problem, its cause and the fix, not only the symptom. Where the files say otherwise, correct the cause, the fix or the severity, or drop the finding if the files show it is wrong. You're done checking when every item left names lines you have opened, and its cause and fix match what they say. Then sort each item:
 
 - **A finding** when the diff, a file or a command shows the problem.
 - **To confirm by running** when it is a guess about what will happen at run time that running the change would settle: "might prompt for permission", "might ignore `model:`", "might skip the check". On a change that is only text, such as a skill or `rules.md`, most of what `/code-review` reports is of this kind. Write down the run that settles each one (what to run and what to watch for). These are not findings: don't offer to fix them until a run shows the problem.
 
 ## 4. Report, then ask before posting
 
-Give the user the findings, most serious first, in two groups, **Rules** and **Correctness**, each as `path:line` - the problem - the rule or reason - the fix. Then, in a separate group, **To confirm by running**, list the guesses from step 3, each as `path:line` - what might happen - the run that settles it. Say which checks found nothing, and which couldn't run (the build, a shared file with no copy in Wrap). Only claim what the diff, a file or a command shows.
+Give the user the findings, most serious first, in two groups, **Rules** and **Correctness**, each as `path:line` - the problem - the rule or reason - the fix. Then, in a separate group, **To confirm by running**, list the guesses from step 3, each as `path:line` - what might happen - the run that settles it. Say which checks found nothing, and which couldn't run (the build, a shared file with no copy in Wrap). In **Rules** and **Correctness**, only claim what the diff, a file or a command shows.
 
 Then draft the PR comment and ask "shall I post this review on #<pr>?" Post it only on a yes:
 
@@ -68,4 +70,4 @@ gh pr comment <pr> --body-file <file>
 
 The comment's first line is exactly `<!-- dotnet:review <reviewed commit> -->`, with the full 40-character SHA, so `close-session` can tell which commit was reviewed. The comment has the same groups as the report, **To confirm by running** included, so the PR's session can make those runs. Post it even when there are no findings ("No findings against `rules.md` or from `/code-review`."): the comment is the record that the review happened. Before posting, check that the reviewed commit is still the head: `git rev-parse HEAD` on the PR's branch, otherwise `gh pr view <pr> --json headRefOid`. If it has moved on, say so and ask whether to review the new commits first. If the reviewed commit isn't pushed yet, say that `close-session` only counts the review once it is pushed and becomes the PR's head.
 
-Then offer to fix the findings on the PR's branch, if this is the PR's session; otherwise list them as the brief for that session. Don't offer fixes for the **To confirm by running** group: offer to make the runs instead, or leave them to the user.
+Then offer to fix the findings on the PR's branch, if this is the PR's session; otherwise list them as the brief for that session. Don't offer fixes for the **To confirm by running** group: list its runs for the user, and in the brief when there is one. A run of a changed skill tests the copy in the installed plugin, not the branch's, so say that it needs the branch's copy loaded.
