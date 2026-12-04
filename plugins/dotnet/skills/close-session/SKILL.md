@@ -33,6 +33,15 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$
 
 If the PR is still open, check the branch still sits on its base: `git fetch`, then `git merge-base --is-ancestor origin/<base> HEAD`. If not (the PR below got new commits, or merged and GitHub retargeted this one), ask "shall I rebase `<issue>-<slug>` onto `origin/<base>` and push it with `--force-with-lease`?" and do it only on a yes (`rules.md` - "Issues, branches and stacked PRs"). If the checkout has uncommitted changes, say so in the question. Skip this check for a merged or closed PR: its base branch may have been deleted, and there is nothing left to push.
 
+If the PR is still open, check it was reviewed against the rules. The `review` skill (`/dotnet:review`) posts its findings as a PR comment whose first line is `<!-- dotnet:review <sha> -->`, naming the commit it reviewed. Find the latest one and the PR's head:
+
+```bash
+gh pr view <pr> --json headRefOid -q .headRefOid
+gh pr view <pr> --json comments -q '[.comments[].body | select(startswith("<!-- dotnet:review "))] | last // "" | split(" ")[2] // ""'
+```
+
+The second prints nothing when there is no review comment. If there is no such comment, or it names a different commit from the head, ask "#<pr> has no review of its latest commit `<short sha>`: shall I run `/dotnet:review` first, or carry on?" When it names an older commit, say what came after it: `git log --oneline <reviewed>..<head>` if the reviewed commit is an ancestor of the head, otherwise that the branch was rebased since the review (which also gives a new head even when nothing else changed). On "review", run the `review` skill and come back here afterwards. Skip this check for a merged or closed PR: it is too late for the review to change it.
+
 Earlier sessions may have ended without this skill, so also look at the repository's other local branches (`git branch`): for each `<issue>-<slug>` one, check its PR's state. Note any whose PR has merged for step 4; leave the rest alone.
 
 Read the issue too: if this PR doesn't finish it, note what is left for step 3 and step 5. If it's unclear why something in the branch was done, say so rather than guessing a reason.
