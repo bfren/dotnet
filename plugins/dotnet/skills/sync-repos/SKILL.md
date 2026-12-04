@@ -23,39 +23,34 @@ Running this skill is the user's request, for each of those repositories, to swi
 
 ## For each repository
 
-Don't `cd`: name the repository in every command instead, so each one acts on the right repository and needs no change of folder. `<folder>` is the folder's `path` from `dotnet.code-workspace`, resolved against the folder that holds `dotnet.code-workspace` (in any other repository, `.`). `<repo>` is its GitHub repository (`bfren/wrap`), from `git -C <folder> remote get-url origin`. Give `git` the folder with `-C <folder>` and `gh` the repository with `-R <repo>`.
+Run every command in the repository's folder, so `git` and `gh` act on the right repository. The shell goes back to the starting folder after each command, so a `cd` on its own doesn't last: start every command with `cd <folder> &&`, e.g. `cd ../wrap && git fetch --prune`.
 
 ```bash
-git -C <folder> status --porcelain     # uncommitted work: anything printed blocks a switch
-git -C <folder> fetch --prune          # forgets remote branches deleted on GitHub
-git -C <folder> branch -vv             # "[origin/<branch>: gone]" marks a branch deleted on GitHub
+git status --porcelain     # uncommitted work: anything printed blocks a switch
+git fetch --prune          # forgets remote branches deleted on GitHub
+git branch -vv             # "[origin/<branch>: gone]" marks a branch deleted on GitHub
 ```
 
 A **merged branch** is a local branch that is `gone` and has a merged PR whose head is the local tip:
 
 ```bash
-gh pr list -R <repo> --head <branch> --state merged --json number,baseRefName,headRefOid
+gh pr list --head <branch> --state merged --json number,baseRefName,headRefOid
+git rev-parse <branch>     # must equal headRefOid, or the branch has commits the PR never had
 ```
 
 Squash and rebase merges leave the branch looking unmerged to git, which is why the check goes through the PR.
 
-`git branch -D` deletes commits that exist nowhere else, so only ever run it behind a check that the local tip is exactly the PR's `headRefOid`, in the same command:
-
-```bash
-test "$(git -C <folder> rev-parse <branch>)" = <headRefOid> && git -C <folder> branch -D <branch>
-```
-
-If the check fails, nothing is deleted: the branch has commits the PR never had, so it is not a merged branch. Leave it and report it.
+`git branch -D` deletes commits that exist nowhere else, so never run it on a branch until both commands above have run for it and `git rev-parse <branch>` has printed exactly the PR's `headRefOid`. If either command wasn't run, or the two SHAs differ in any character, the branch is not a merged branch: leave it.
 
 ### The checked-out branch
 
-- **`main` or a maintenance branch (`v<major>`, such as `v1`)**: `git -C <folder> pull --ff-only`.
-- **A merged branch**: if `git -C <folder> status --porcelain` printed nothing, switch to the PR's `baseRefName` if it is `main` or `v<major>`, otherwise to `main` (its base was a stacked branch that has merged too), then pull and delete it:
+- **`main` or a maintenance branch (`v<major>`, such as `v1`)**: `git pull --ff-only`.
+- **A merged branch**: if `git status --porcelain` printed nothing, switch to the PR's `baseRefName` if it is `main` or `v<major>`, otherwise to `main` (its base was a stacked branch that has merged too), then pull and delete it:
 
   ```bash
-  git -C <folder> switch <base>
-  git -C <folder> pull --ff-only
-  test "$(git -C <folder> rev-parse <branch>)" = <headRefOid> && git -C <folder> branch -D <branch>
+  git switch <base>
+  git pull --ff-only
+  git branch -D <branch>     # -D: see above
   ```
 
   If there is uncommitted work, leave the branch checked out and report it.
@@ -63,17 +58,17 @@ If the check fails, nothing is deleted: the branch has commits the PR never had,
 
 ### The decision label
 
-Decisions are tracked as issues labelled `decision` (`rules.md` - "Issues, branches and stacked PRs"), so every repository needs the label. If `gh label list -R <repo> --search decision` doesn't list it, create it as bfren/dotnet has it:
+Decisions are tracked as issues labelled `decision` (`rules.md` - "Issues, branches and stacked PRs"), so every repository needs the label. If `gh label list --search decision` doesn't list it, create it as bfren/dotnet has it:
 
 ```bash
-gh label create -R <repo> decision --color 5319e7 --description "An open choice: settle it, then write the outcome into the docs"
+gh label create decision --color 5319e7 --description "An open choice: settle it, then write the outcome into the docs"
 ```
 
 ### Other local branches
 
-Delete each merged branch with the checked `git -C <folder> branch -D <branch>` command above. Leave every other branch, including branches with no upstream, and list them in the report.
+Delete each merged branch with `git branch -D <branch>`. Leave every other branch, including branches with no upstream, and list them in the report.
 
-If `git -C <folder> pull --ff-only` fails (the local branch and GitHub have diverged), stop for that repository and report it.
+If `git pull --ff-only` fails (the local branch and GitHub have diverged), stop for that repository and report it.
 
 ## Report
 
