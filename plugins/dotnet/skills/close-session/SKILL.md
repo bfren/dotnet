@@ -1,6 +1,6 @@
 ---
 name: close-session
-description: Close a work-item session in a bfren .NET repository - check the state of its issue, branch and PR against git and GitHub, make sure its decisions and lessons are recorded where they belong and the PR body is complete, switch back to main and delete the local branch once the PR has merged, and hand over. Use for "close the session", "wrap up", "end of session", "we're done here", /close-session.
+description: Close a work-item session in a bfren .NET repository - check the state of its issue, branch and PR against git and GitHub, make sure its decisions and lessons are recorded where they belong and the PR body is complete, switch back to main and delete the local branch once the PR has merged, and hand over. Run it before merging, so fixes land in the PR, and again after merging (or run /sync-repos) to switch to main and delete the branch. Use for "close the session", "wrap up", "end of session", "we're done here", /close-session.
 ---
 
 # Close a work-item session
@@ -81,3 +81,5 @@ Give the user a short summary:
 - Whether the branch was deleted or left, and why, and the same for any other branches from step 4.
 - What the issue still needs, if this PR doesn't finish it.
 - Follow-ups: one line each. Work that needs its own issue gets a brief for a new session, naming the repository, the issue (or what it should say), the branch to cut from, and what done looks like.
+
+If the PR is still open, end with the next step: merge it, then run `/close-session` again (or `/sync-repos`) to switch to `main` and delete the branch. Notes and PR-body fixes made now land in the PR; after it merges they become follow-ups for a new branch.
