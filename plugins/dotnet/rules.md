@@ -95,10 +95,10 @@ Each issue is worked in its own Claude Code session, so no session's context win
 
 - When asked for work that needs a new issue, and this session has already worked on a different issue, don't do it here. Start a new session for it (in the Claude desktop app, start one with a brief; elsewhere, give the user the brief to paste into a new session). The brief names the repository, the issue (or what it should say), the branch to cut from, and what done looks like, so the new session doesn't need this one's history.
 - Stay in this session for anything about its own issue or PR: review fixes, rebases, CI failures, questions.
-- Each session works on its issue's branch in the repository's own checkout, not in a git worktree. Sessions share that checkout, so only one session at a time changes a repository's files. Once its PR merges, `close-session` asks before switching to `main` and deleting the local branch.
+- Each session works on its issue's branch in the repository's own checkout, not in a git worktree. Sessions share that checkout, so only one session at a time changes a repository's files. Once its PR merges, the second run of `close-session` asks before switching to `main` and deleting the local branch.
 - Questions that change nothing (explaining code, checking a PR's state) don't need a new session.
 - Review a PR against these rules with the `review` skill (`/dotnet:review`): it checks the diff against this file, runs `/code-review` for correctness, and on a yes posts its findings as a PR comment marked with the commit it reviewed. Run it before closing the session, so its fixes land in the PR.
-- Close a session with the `close-session` skill (`/close-session`): it checks the PR, asks whether to review it first if no review covers its latest commit, records decisions and lessons, and switches back to `main` and deletes the branch once the PR has merged.
+- Close a session in two runs of the `close-session` skill (`/close-session`). The first is before the PR merges: it checks the PR, asks whether to review it first if no review covers its latest commit, records decisions and lessons, and completes the PR body, so all of that lands in the PR. The second is after the merge: it switches back to `main` and deletes the branch (`/sync-repo` does this too). So once a PR is ready, the next step is `/close-session`, not the merge; suggest merging only after it has run.
 
 ## Before acting
 
