@@ -7,7 +7,7 @@ description: Close a work-item session in a bfren .NET repository - check the st
 
 Each session works one issue on its own branch in the repository's checkout and ends in a stacked PR (`rules.md` - "One work item per session"). This skill closes that session. Read the repository's `CLAUDE.md` first: where it differs (e.g. Claude doesn't commit and the user commits and signs), it wins.
 
-Running this skill is the user's request to rebase the branch onto its base and push it (step 1) and to edit the PR body (step 3). Nothing else: don't commit, push, merge or delete anything unasked.
+Running this skill is not a request to commit, push or edit the PR (`rules.md` - "Before acting"): ask before rebasing and pushing the branch (step 1), editing the PR body (step 3) and cleaning up (step 4). Don't commit or merge anything.
 
 ## 1. Gather
 
@@ -31,7 +31,7 @@ Also find review comments left open: `gh pr view <pr> --comments`, and for unres
 gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved path line comments(first:1){nodes{body}}}}}}}' -f o=bfren -f r=<repo> -F n=<pr> -q '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)'
 ```
 
-If the PR is still open, check the branch still sits on its base: `git fetch`, then `git merge-base --is-ancestor origin/<base> HEAD`. If not (the PR below got new commits, or merged and GitHub retargeted this one), rebase onto `origin/<base>` and push with `--force-with-lease` (`rules.md` - "Issues, branches and stacked PRs"). If the checkout has uncommitted changes, ask before rebasing. Skip this check for a merged or closed PR: its base branch may have been deleted, and there is nothing left to push.
+If the PR is still open, check the branch still sits on its base: `git fetch`, then `git merge-base --is-ancestor origin/<base> HEAD`. If not (the PR below got new commits, or merged and GitHub retargeted this one), ask "shall I rebase `<issue>-<slug>` onto `origin/<base>` and push it with `--force-with-lease`?" and do it only on a yes (`rules.md` - "Issues, branches and stacked PRs"). If the checkout has uncommitted changes, say so in the question. Skip this check for a merged or closed PR: its base branch may have been deleted, and there is nothing left to push.
 
 Earlier sessions may have ended without this skill, so also look at the repository's other local branches (`git branch`): for each `<issue>-<slug>` one, check its PR's state. Note any whose PR has merged for step 4; leave the rest alone.
 
@@ -52,7 +52,7 @@ If none fits, leave it out. Don't commit these changes: list them in step 5 and 
 
 ## 3. Check the PR body
 
-The body must say what changed and why, which PR it stacks on (or that it is based on `main`), and `Closes #<issue>`. Compare it with the commits (`git log --oneline origin/<base>..`) and with anything the session changed after the PR was opened. If something is missing or stale, fix it with `gh pr edit <pr> --body-file <file>`, keeping the rest of the body, including its attribution line, as it is. Only claim what the commits or a command show. If the PR's base isn't `main` and `gh issue develop --list <issue>` doesn't list its branch, nothing on GitHub links the PR to its issue until it is retargeted: say so in the hand-over (step 5). If the PR doesn't finish the issue (step 1), say in the body what is left and ask the user whether to keep `Closes #<issue>`. A merged PR's body is left alone.
+The body must say what changed and why, which PR it stacks on (or that it is based on `main`), and `Closes #<issue>`. Compare it with the commits (`git log --oneline origin/<base>..`) and with anything the session changed after the PR was opened. If something is missing or stale, write the corrected body, keeping the rest of it, including its attribution line, as it is. Show the user what changes and ask "shall I update the PR body?"; on a yes, apply it with `gh pr edit <pr> --body-file <file>`. Only claim what the commits or a command show. If the PR's base isn't `main` and `gh issue develop --list <issue>` doesn't list its branch, nothing on GitHub links the PR to its issue until it is retargeted: say so in the hand-over (step 5). If the PR doesn't finish the issue (step 1), say in the body what is left and ask the user whether to keep `Closes #<issue>`. A merged PR's body is left alone.
 
 ## 4. Clean up
 

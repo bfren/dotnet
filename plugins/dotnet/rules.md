@@ -95,4 +95,6 @@ Each issue is worked in its own Claude Code session, so no session's context win
 
 Prepare releases with the `prep-release` skill (`/prep-release`). Only the user publishes a release: never tag, publish or merge a prep PR.
 
+Commit, push, open a PR or edit a PR's body only when the user asks: the steps above say how work is organised, not that it is done unprompted. Stage only the files you changed, never the user's own edits, so `git add -A` is out.
+
 Ask first before deleting files or branches, resetting history, force-pushing (except rebasing stacked branches as above), changing CI workflows, or pushing to `main`.
