@@ -1,14 +1,14 @@
 ---
-name: sync-repos
-description: Bring bfren .NET checkouts back in line with GitHub - if the checked-out branch's PR has merged and the branch was deleted on GitHub, switch back to main and pull, and delete local branches whose PRs have merged. Run in a repository for that repository, or in bfren/dotnet with `all` or a repository's name. Use for "sync the repos", "reset and pull", "tidy up branches", /sync-repos.
-argument-hint: "[all | <repo> ...]"
+name: sync-repo
+description: Bring a bfren .NET checkout back in line with GitHub - if the checked-out branch's PR has merged and the branch was deleted on GitHub, switch back to main and pull, and delete local branches whose PRs have merged. Acts on the current repository, or with `all` in bfren/dotnet on every repository in its workspace. Use for "sync the repo", "reset and pull", "tidy up branches", /sync-repo.
+argument-hint: "[all]"
 context: fork
 model: haiku
 effort: low
 background: false
 ---
 
-# Sync checkouts with GitHub
+# Sync a checkout with GitHub
 
 This skill runs as a forked subagent: it can't see the conversation that started it and can't ask the user anything. Everything it needs is here: the argument below and the repository it starts in (the current directory). Its final message is the report (see "Report"), which the main conversation passes on to the user, so end with the report and nothing after it.
 
@@ -16,14 +16,15 @@ The argument (empty if none was given): $ARGUMENTS
 
 ## Which repositories
 
-- **In bfren/dotnet** (its root holds `dotnet.code-workspace`): the argument picks the repositories. `all` is every folder in `dotnet.code-workspace`, bfren/dotnet included. Otherwise match each name, ignoring case, against a folder's `name` or the last part of its `path` (`wrap` is `../wrap`, `jeebs` is `../jeebs/v10`). With no argument, or a name that matches nothing, change nothing: report that a repository is needed, list the folder names in `dotnet.code-workspace`, and stop.
-- **In any other repository**: act on that repository only. If an argument was given, say in the report that it was ignored.
+- **No argument**: the current repository only, bfren/dotnet included.
+- **`all`, in bfren/dotnet** (its root holds `dotnet.code-workspace`): every folder in `dotnet.code-workspace`, bfren/dotnet included.
+- **`all` in any other repository, or any other argument**: change nothing: report that the argument isn't recognised (`all` works only in bfren/dotnet), and stop.
 
 Running this skill is the user's request, for each of those repositories, to switch from a merged branch back to its base, pull, delete local branches whose PRs have merged, after the checks below, and add the `decision` label where it is missing. Nothing else: never commit, push, stash, reset or delete a remote branch.
 
 ## For each repository
 
-Run every command in the repository's folder, so `git` and `gh` act on the right repository. The shell goes back to the starting folder after each command, so a `cd` on its own doesn't last: start every command with `cd <folder> &&`, e.g. `cd ../wrap && git fetch --prune`.
+For the current repository, run the commands as they are. For the other folders with `all`, run every command in the repository's folder, so `git` and `gh` act on the right repository: the shell goes back to the starting folder after each command, so a `cd` on its own doesn't last: start every command with `cd <folder> &&`, e.g. `cd ../wrap && git fetch --prune`.
 
 ```bash
 git status --porcelain     # uncommitted work: anything printed blocks a switch
