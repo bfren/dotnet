@@ -65,10 +65,16 @@ Don't embed files in a `.resx` as `ResXFileRef` entries: C# Dev Kit on macOS emp
 Every piece of work starts with a GitHub issue that says the problem and any proposed solutions. Before changing any files:
 
 1. **Issue:** look for an open issue that covers the work (`gh issue list --search "<words>"`). If there isn't one, create it with a short title and a body that says what and why.
-2. **Branch:** if the user is already on a branch for the work, stay on it. Otherwise cut `<issue>-<slug>` from `main` (`git switch main`, `git pull`, `git switch -c <issue>-<slug>`), e.g. `183-remove-either`, with no `#`, which shells and URLs treat specially. Other issues can be part of the same branch's work.
+2. **Branch:** if the user is already on a branch for the work, stay on it. Otherwise cut `<issue>-<slug>` from `main` (`git switch main`, `git pull`, `git switch -c <issue>-<slug>`), e.g. `183-remove-either`, with no `#`, which shells and URLs treat specially. If `git status` shows uncommitted changes, ask before switching: they would move onto the new branch. Other issues can be part of the same branch's work.
 3. **PR:** open it into the branch it was cut from. The body says what changed and why, and has `Closes #<issue>` for every issue it finishes.
 
-The user sometimes stacks branches and PRs by hand. Work on whatever branch is checked out; don't rebase or retarget it unless asked.
+Claude doesn't stack branches. If the checked-out branch has an open PR and isn't for this work, don't switch or cut a branch yet: remind the user which branch and PR they're on, and ask which they want:
+
+- cut the new branch from `main` and leave the PR open;
+- finish the PR first: `/close-session`, the user merges it, `/sync-repo`, then cut the new branch from `main`;
+- or the user stacks a branch and PR themselves.
+
+On a branch the user stacked by hand, its PR goes into the branch below it. Don't rebase or retarget it unless asked.
 
 Commit messages say what changed and why, start with an -ing verb, and end with ` - #<issue>`, e.g. `Removing the obsolete names - #182`.
 
@@ -89,8 +95,8 @@ Only the user adds rules to this file. An idea for one goes to the user in a lin
 
 ## Before acting
 
-Prepare releases with the `prep-release` skill (`/prep-release`). Only the user publishes a release: never tag, publish or merge a prep PR.
+Only the user merges PRs, so everything in `main` has been through them: never run `gh pr merge`. Prepare releases with the `prep-release` skill (`/prep-release`). Only the user publishes a release: never tag or publish.
 
-Usually the user writes the code in `src` and `apps`, and Claude writes tests and benchmarks. Commit, push, open a PR or edit a PR's body only when the user asks. Claude commits only the tests and benchmarks it wrote: code in `src` and `apps` is the user's to commit unless they say Claude may. Stage only the files you changed, never the user's own edits, so `git add -A` is out.
+Usually the user writes the code in `src` and `apps`, and Claude writes tests and benchmarks. Commit, push, open a PR or edit a PR's body only when the user asks. Code in `src` and `apps` is the user's to commit unless they say Claude may; Claude may commit the other files it wrote. Stage only the files you changed, never the user's own edits, so `git add -A` is out.
 
 Ask first before deleting files or branches, resetting history, force-pushing, changing CI workflows, or pushing to `main`.

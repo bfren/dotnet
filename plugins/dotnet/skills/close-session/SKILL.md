@@ -22,7 +22,7 @@ gh pr checks <pr>                   # CI on the PR's latest commit
 gh issue view <issue> --json state,title,body
 ```
 
-If the checkout is on another branch, another session may be working in it: don't switch, and say so in the hand-over. `gh pr checks` exits non-zero with "no checks reported" when the repository runs no CI on PRs (bfren/dotnet runs none): report that as no CI, not as a failure. If the PR has already merged, say that this skill is for before the merge, suggest `/sync-repo`, and stop.
+If the checkout is on another branch, another session may be working in it: don't switch, and say so in the hand-over. `gh pr checks` exits non-zero with "no checks reported" when the repository runs no CI on PRs (bfren/dotnet runs none): report that as no CI, not as a failure. If the PR has already merged, say that this skill is for before the merge, suggest `/sync-repo`, and stop. If there is no PR yet, say so and offer to open one; on a yes, open it as `rules.md` says ("Issues, branches and PRs") and carry on, otherwise skip the PR checks and step 3.
 
 Also find review comments left open: `gh pr view <pr> --comments`, and for unresolved review threads
 

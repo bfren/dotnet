@@ -21,7 +21,7 @@ git fetch
 
 If the PR has merged or closed, say so and ask whether to review it anyway.
 
-**If the checkout is on the branch**, review it as it is on disk, uncommitted changes included: the user writes the code in `src` and `apps` and commits it themselves, so it is often not committed yet. The base is the PR's `baseRefName`, or `main` if there is no PR yet. Read the changes with `git diff origin/<base>...HEAD` (the committed ones) and `git diff HEAD` (the uncommitted ones); add `--name-only` for the list of files.
+**If the checkout is on the branch**, review it as it is on disk, uncommitted changes included: the user writes the code in `src` and `apps` and commits it themselves, so it is often not committed yet. The base is the PR's `baseRefName`. With no PR yet, it is `main`, unless the branch wasn't cut from `main` (the user may have stacked it by hand): then ask which branch it was cut from, or the diff would include that branch's changes too. Read the changes with `git diff origin/<base>...HEAD` (the committed ones) and `git diff HEAD` (the uncommitted ones); add `--name-only` for the list of files.
 
 **If the checkout is on another branch**, another session may be working in it, so don't switch. Review `headRefOid`, the PR's head on GitHub: read the changes with `gh pr diff <pr>` (`--name-only` for the files), and read whole files with `git show <headRefOid>:<path>`.
 
