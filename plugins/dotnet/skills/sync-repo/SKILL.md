@@ -36,26 +36,30 @@ A **merged branch** is a local branch that is `gone` and has a merged PR whose h
 
 ```bash
 gh pr list --head <branch> --state merged --json number,baseRefName,headRefOid
-git rev-parse <branch>     # must equal headRefOid, or the branch has commits the PR never had
+git rev-parse <branch>     # must equal the headRefOid of one of the PRs listed, or the branch has commits no PR had
 ```
+
+The list holds more than one PR when a branch name was used again, each with its own `headRefOid` and `baseRefName`. The branch's PR is the one whose `headRefOid` equals the tip: its `baseRefName` is the base used below.
 
 Squash and rebase merges leave the branch looking unmerged to git, which is why the check goes through the PR.
 
-`git branch -D` deletes commits that exist nowhere else, so never run it on a branch until both commands above have run for it and `git rev-parse <branch>` has printed exactly the PR's `headRefOid`. If either command wasn't run, or the two SHAs differ in any character, the branch is not a merged branch: leave it.
+`git branch -D` deletes commits that exist nowhere else, so never run it on a branch until both commands above have run for it and `git rev-parse <branch>` has printed exactly the `headRefOid` of one of the listed PRs. If either command wasn't run, or the tip differs in any character from every listed `headRefOid`, the branch is not a merged branch: leave it.
 
 ### The checked-out branch
 
+If `git pull --ff-only` fails here (the local branch and GitHub have diverged), stop for that repository: run nothing more in it, delete no branch, and report the divergence.
+
 - **`main` or a maintenance branch (`v<major>`, such as `v1`)**: `git pull --ff-only`.
-- **A merged branch**: if `git status --porcelain` printed nothing, switch to the PR's `baseRefName` if it is `main` or `v<major>`, otherwise to `main` (its base was a stacked branch that has merged too), then pull and delete it:
+- **A merged branch**: if `git status --porcelain` printed nothing, switch to its PR's `baseRefName` if it is `main` or `v<major>`, otherwise to `main` (its base was a stacked branch that has merged too), then pull and delete it:
 
   ```bash
   git switch <base>
-  git pull --ff-only
+  git pull --ff-only         # if this fails, stop: see above
   git branch -D <branch>     # -D: see above
   ```
 
   If there is uncommitted work, leave the branch checked out and report it.
-- **Anything else** (an open PR, no PR, `gone` with no merged PR, or a tip that differs from the PR's head): leave it. Another session may be working on it.
+- **Anything else** (an open PR, no PR, `gone` with no merged PR, or a tip that differs from every merged PR's head): leave it. Another session may be working on it.
 
 ### The decision label
 
@@ -68,8 +72,6 @@ gh label create decision --color 5319e7 --description "An open choice: settle it
 ### Other local branches
 
 Delete each merged branch with `git branch -D <branch>`. Leave every other branch, including branches with no upstream, and list them in the report.
-
-If `git pull --ff-only` fails (the local branch and GitHub have diverged), stop for that repository and report it.
 
 ## Report
 
