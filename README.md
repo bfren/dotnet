@@ -61,8 +61,13 @@ Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pu
 
 This repository is a Claude Code plugin marketplace (`bfren-dotnet`) with one plugin, `dotnet` (`plugins/dotnet`):
 
-* `rules.md` - the conventions shared by every .NET repository (build and test, EditorConfig, style checking, layout, culture, XML doc comments, tests, and the issue, branch and stacked PR flow). A `SessionStart` hook loads it into every session, so it also holds in cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections.
-* `skills/` - shared skills: `wrap` (writing idiomatic Wrap code, in every repository that uses Wrap), `xml-docs` (writing XML doc comments), `prep-release` (`/prep-release`, run in the repository being released: checks a release, brings `Version`, `CHANGELOG.md` and the README up to date in a prep PR, and writes the notes into a draft GitHub release for the user to publish), `review` (`/dotnet:review`: reviews a PR against `rules.md`, runs `/code-review` for correctness, and on a yes posts the findings as a PR comment that `close-session` looks for), `close-session` (`/close-session`: closes a work-item session - checks the PR, asks whether to review it first if no review covers its latest commit, records decisions and lessons, and switches back to `main` and deletes the branch once the PR has merged) and `sync-repo` (`/sync-repo`: if the checked-out branch's PR has merged and the branch was deleted on GitHub, switches back to `main` and pulls, and deletes local branches whose PRs have merged; acts on the current repository, or here with `all` on every folder in `dotnet.code-workspace`; it runs as a forked Haiku subagent, so its command output stays out of the conversation and only its report comes back).
+* `rules.md` - the conventions shared by every .NET repository (build and test, style, layout, culture, XML doc comments, tests, issues, branches and PRs, and where to record why). A `SessionStart` hook loads it into every session, so it also holds in cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections.
+* `skills/` - shared skills, each described in its `SKILL.md`:
+  * `wrap` and `xml-docs` - writing idiomatic Wrap code and XML doc comments.
+  * `review` (`/dotnet:review`) - reviews a branch against `rules.md` and runs `/code-review`, whenever you choose.
+  * `close-session` (`/close-session`) - run once before merging: checks CI and the PR body, and records major decisions.
+  * `sync-repo` (`/sync-repo [all]`) - after merging: switches to `main`, pulls, and deletes merged branches.
+  * `prep-release` (`/prep-release`) - prepares a release in a prep PR and a draft GitHub release.
 
 Turn it on in each repository's checked-in `.claude/settings.json` (this repository does too, so `/sync-repo` runs here):
 

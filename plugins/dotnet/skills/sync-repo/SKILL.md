@@ -20,7 +20,7 @@ The argument (empty if none was given): $ARGUMENTS
 - **`all`, in bfren/dotnet** (its root holds `dotnet.code-workspace`): every folder in `dotnet.code-workspace`, bfren/dotnet included.
 - **`all` in any other repository, or any other argument**: change nothing: report that the argument isn't recognised (`all` works only in bfren/dotnet), and stop.
 
-Running this skill is the user's request, for each of those repositories, to switch from a merged branch back to its base, pull, delete local branches whose PRs have merged, after the checks below, and add the `decision` label where it is missing. Nothing else: never commit, push, stash, reset or delete a remote branch.
+Running this skill is the user's request, for each of those repositories, to switch from a merged branch back to its base, pull, and delete local branches whose PRs have merged, after the checks below. Nothing else: never commit, push, stash, reset or delete a remote branch.
 
 ## For each repository
 
@@ -61,18 +61,10 @@ If `git pull --ff-only` fails here (the local branch and GitHub have diverged), 
   If there is uncommitted work, leave the branch checked out and report it.
 - **Anything else** (an open PR, no PR, `gone` with no merged PR, or a tip that differs from every merged PR's head): leave it. Another session may be working on it.
 
-### The decision label
-
-Decisions are tracked as issues labelled `decision` (`rules.md` - "Issues, branches and stacked PRs"), so every repository needs the label. If `gh label list --search decision` doesn't list it, create it as bfren/dotnet has it:
-
-```bash
-gh label create decision --color 5319e7 --description "An open choice: settle it, then write the outcome into the docs"
-```
-
 ### Other local branches
 
 Delete each merged branch with `git branch -D <branch>`. Leave every other branch, including branches with no upstream, and list them in the report.
 
 ## Report
 
-One line per repository: the branch it is on now, what was pulled (`<old>..<new>`, or up to date), branches deleted, and branches left with the reason for each. Then the open decisions across every repository (`gh search issues --owner bfren --label decision --state open`), one line each with the repository and issue. Then list anything that needs the user: uncommitted work, diverged branches, `gone` branches with no merged PR.
+One line per repository: the branch it is on now, what was pulled (`<old>..<new>`, or up to date), branches deleted, and branches left with the reason for each. Then the open decisions in each repository synced (`gh issue list --label decision --state open`, which prints nothing if the repository has no `decision` label), one line each with the repository and issue. Then list anything that needs the user: uncommitted work, diverged branches, `gone` branches with no merged PR.
