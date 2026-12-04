@@ -1,13 +1,14 @@
 {
+  "enabledPlugins": {
+    "dotnet@bfren-dotnet": true
+  },
   "extraKnownMarketplaces": {
     "bfren-dotnet": {
       "source": {
         "source": "github",
         "repo": "bfren/dotnet"
-      }
+      },
+      "autoUpdate": true
     }
-  },
-  "enabledPlugins": {
-    "dotnet@bfren-dotnet": true
   }
 }
