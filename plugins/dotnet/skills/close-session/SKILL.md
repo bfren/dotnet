@@ -1,6 +1,6 @@
 ---
 name: close-session
-description: Close a work-item session in a bfren .NET repository - check the state of its issue, branch and PR against git and GitHub, make sure its decisions and lessons are recorded where they belong and the PR body is complete, switch back to main and delete the local branch once the PR has merged, and hand over. Use for "close the session", "wrap up", "end of session", "we're done here", /close-session.
+description: Close a work-item session in a bfren .NET repository - check the state of its issue, branch and PR against git and GitHub, make sure its decisions and lessons are recorded where they belong and the PR body is complete, switch back to main and delete the local branch once the PR has merged, and hand over. Run it before merging, so fixes land in the PR, and again after merging (or run /sync-repos) to switch to main and delete the branch. Use for "close the session", "wrap up", "end of session", "we're done here", /close-session.
 ---
 
 # Close a work-item session
@@ -32,6 +32,15 @@ gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$
 ```
 
 If the PR is still open, check the branch still sits on its base: `git fetch`, then `git merge-base --is-ancestor origin/<base> HEAD`. If not (the PR below got new commits, or merged and GitHub retargeted this one), ask "shall I rebase `<issue>-<slug>` onto `origin/<base>` and push it with `--force-with-lease`?" and do it only on a yes (`rules.md` - "Issues, branches and stacked PRs"). If the checkout has uncommitted changes, say so in the question. Skip this check for a merged or closed PR: its base branch may have been deleted, and there is nothing left to push.
+
+If the PR is still open, check it was reviewed against the rules. The `review` skill (`/dotnet:review`) posts its findings as a PR comment whose first line is `<!-- dotnet:review <sha> -->`, naming the commit it reviewed. Find the latest one and the PR's head:
+
+```bash
+gh pr view <pr> --json headRefOid -q .headRefOid
+gh pr view <pr> --json comments -q '[.comments[].body | select(startswith("<!-- dotnet:review "))] | last // "" | split(" ")[2] // ""'
+```
+
+The second prints nothing when there is no review comment. If there is no such comment, or it names a different commit from the head, ask "#<pr> has no review of its latest commit `<short sha>`: shall I run `/dotnet:review` first, or carry on?" When it names an older commit, say what came after it: `git log --oneline <reviewed>..<head>` if the reviewed commit is an ancestor of the head, otherwise that the branch was rebased since the review (which also gives a new head even when nothing else changed). On "review", run the `review` skill and come back here afterwards. Skip this check for a merged or closed PR: it is too late for the review to change it.
 
 Earlier sessions may have ended without this skill, so also look at the repository's other local branches (`git branch`): for each `<issue>-<slug>` one, check its PR's state. Note any whose PR has merged for step 4; leave the rest alone.
 
@@ -81,3 +90,5 @@ Give the user a short summary:
 - Whether the branch was deleted or left, and why, and the same for any other branches from step 4.
 - What the issue still needs, if this PR doesn't finish it.
 - Follow-ups: one line each. Work that needs its own issue gets a brief for a new session, naming the repository, the issue (or what it should say), the branch to cut from, and what done looks like.
+
+If the PR is still open, end with the next step: merge it, then run `/close-session` again (or `/sync-repos`) to switch to `main` and delete the branch. Notes and PR-body fixes made now land in the PR; after it merges they become follow-ups for a new branch.
