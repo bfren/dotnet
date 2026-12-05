@@ -64,6 +64,7 @@ This repository is a Claude Code plugin marketplace (`bfren-dotnet`) with one pl
 * `rules.md` - the conventions shared by every .NET repository (build and test, style, layout, culture, XML doc comments, tests, issues, branches and PRs, and where to record why). A `SessionStart` hook loads it into every session, so it also holds in cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections.
 * `skills/` - shared skills, each described in its `SKILL.md`:
   * `wrap` and `xml-docs` - writing idiomatic Wrap code and XML doc comments.
+  * `commit` (`/dotnet:commit`) - sorts uncommitted changes into batches with commit messages, and stages one batch at a time for you to commit.
   * `review` (`/dotnet:review`) - reviews a branch against `rules.md` and runs `/code-review`, whenever you choose.
   * `close-session` (`/close-session`) - run once before merging: checks CI and the PR body, and records major decisions.
   * `sync-repo` (`/sync-repo [all]`) - after merging: switches to `main`, pulls, and deletes merged branches.
