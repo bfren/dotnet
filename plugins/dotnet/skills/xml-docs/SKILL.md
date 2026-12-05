@@ -32,7 +32,7 @@ Every project has `GenerateDocumentationFile` on, and the comments become the Nu
 ## crefs
 
 - A cref can point at an internal or private member, but IntelliSense users can't see those, so in public docs prefer `<c>…</c>` with the value.
-- Apply the IDE0001 (simplify name) suggestions in crefs: `dotnet format style <solution>.slnx --no-restore --severity info --diagnostics IDE0001 --include src/<Project>/`. IDE0001 is a suggestion, so plain `dotnet format style` doesn't apply it, and `--diagnostics` stops `--severity info` applying anything else.
+- Apply the IDE0001 (simplify name) suggestions to the crefs you wrote: `dotnet format style <solution>.slnx --no-restore --severity info --diagnostics IDE0001 --include <file> [<file> …]`, passing only the files you changed. Over the whole project it also rewrites crefs in files you didn't touch. IDE0001 is a suggestion, so plain `dotnet format style` doesn't apply it, and `--diagnostics` stops `--severity info` applying anything else.
 
 ## Verify (both must be clean)
 
