@@ -67,4 +67,4 @@ Delete each merged branch with `git branch -D <branch>`. Leave every other branc
 
 ## Report
 
-One line per repository: the branch it is on now, what was pulled (`<old>..<new>`, or up to date), branches deleted, and branches left with the reason for each. Then the open decisions in each repository synced (`gh issue list --label decision --state open`, which prints nothing if the repository has no `decision` label), one line each with the repository and issue. Then list anything that needs the user: uncommitted work, diverged branches, `gone` branches with no merged PR.
+One line per repository: the branch it is on now, what was pulled (`<old>..<new>`, or up to date), branches deleted, and branches left with the reason for each. Then the open decisions in each repository synced (`gh issue list --label decision --state open`, which prints nothing if the repository has no `decision` label), one line each with the issue number (as a link to the issue) and issue title. Then list anything that needs the user: uncommitted work, diverged branches, `gone` branches with no merged PR.
