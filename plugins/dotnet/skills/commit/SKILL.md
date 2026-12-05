@@ -1,0 +1,85 @@
+---
+name: commit
+description: Sort the uncommitted changes in a bfren .NET repository into one or more batches, each with a commit message that references its issue, then stage one batch at a time so the user can copy the message and commit it themselves. Never commits. Use for "commit this in batches", "stage the commits", "what should the commits be", /dotnet:commit.
+---
+
+# Stage uncommitted work in batches
+
+This skill turns a session's uncommitted changes into a short series of commits. First it proposes the whole list of batches and their messages, and stages nothing until the user agrees. Then it stages the batches one at a time and gives each one's message, and the user commits each batch themselves. Read the repository's `CLAUDE.md` first: where it differs, it wins.
+
+Running this skill is the user's request to stage files, their own edits in `src` and `apps` included, one batch at a time. It is not a request to commit, push or open a PR (`rules.md` - "Before acting"): never run `git commit`, `git push`, `git stash` or `git reset --hard`.
+
+## 1. Gather
+
+```bash
+git branch --show-current       # <issue>-<slug> names the main issue
+git status --porcelain          # every uncommitted file, untracked ones included
+git diff --cached --stat        # anything already staged
+git diff                        # what changed in tracked files
+git log --format=%s -20         # recent messages, to match their style and avoid repeating one
+```
+
+Read each untracked file too: `git diff` doesn't show them.
+
+If something is already staged, stop before proposing anything: list the staged files and ask whether to leave them for the user to commit first, or to unstage them (`git restore --staged <file>`) and include them in the batches.
+
+## 2. Propose the batches
+
+Use the conversation and the diff to find what each change was for. A batch is one change a reader would want to see on its own, so:
+
+- Keep code, the tests for it, test helpers, and docs or recorded decisions in separate batches, unless they're small and only make sense together.
+- Split unrelated changes in `src`, even in the same session: a fix, a rename and a new feature are three batches.
+- Order the batches so each commit builds on its own: code before the tests that use it, a test helper before the tests that need it, docs last.
+- One batch is fine when the work is one change.
+
+Usually a batch is whole files. When a file holds changes for two batches, stage only its hunks for the first (step 3) and say so in the plan.
+
+Each message follows `rules.md`: it says what changed and why, starts with an -ing verb, and ends with ` - #<issue>`. Take the issue from the branch name, and add any other issue the conversation tied that change to (` - #38 #78`). Changes made to answer a review say so before the issue: `..., from the review of #79 - #38`. Name what changed, not just the area: "Adding decimal and double route parameter types - #50", not "Updating ParamTypes - #50". Examples from bfren/merlin, one batch each:
+
+```
+Adding decimal and double route parameter types - #50
+Adding TestCulture.SetDefault and a non-parallel collection for tests that change F.DefaultCulture - #50
+Testing that decimal and double parse by F.DefaultCulture and ignore the current culture - #50
+Recording the #50 decision: decimal and double are built-in param types, and numbers parse by F.DefaultCulture - #50
+```
+
+If the branch is `main` or names no issue and the conversation names none either, ask which issue the work is for rather than leaving it out.
+
+Show the plan as a numbered list: each batch's message, then its files (and which hunks, for a split file). Leave out files that shouldn't be committed (build output, secrets, scratch files), and say which and why. Then stop and ask the user to agree to it or change it. Stage nothing until they agree; if they change it, show the new plan and ask again.
+
+## 3. Stage one batch
+
+Stage only the batch's files, by name:
+
+```bash
+git add -- <file> <file>
+```
+
+Never `git add -A`, `git add .` or `git add -u`. For a split file, `git add -p` is interactive and won't run here: write the batch's hunks from `git diff -- <file>` to a patch in the scratchpad and stage them with `git apply --cached <patch>`.
+
+Then check that what is staged is exactly the batch:
+
+```bash
+git diff --cached --stat
+```
+
+Show the staged files and the message in its own code block, so the user can copy it:
+
+```text
+Adding decimal and double route parameter types - #50
+```
+
+Then wait for the user to commit it.
+
+## 4. Next batch
+
+When the user says it's committed, check it before staging the next batch:
+
+```bash
+git diff --cached --stat        # should print nothing
+git log -1 --format=%s          # the commit the user made
+```
+
+If something is still staged, the commit didn't happen: say so and wait. If the user changed the message or the files, carry on from what was committed: look at `git status --porcelain` again and adjust the remaining batches if they no longer fit.
+
+Repeat step 3 until every batch is committed, then say so in a line, with any uncommitted files left out on purpose.
