@@ -55,7 +55,7 @@ Stage only the batch's files, by name:
 git add -- <file> <file>
 ```
 
-Never `git add -A`, `git add .` or `git add -u`. For a split file, `git add -p` is interactive and won't run here: write the batch's hunks from `git diff -- <file>` to a patch in the scratchpad and stage them with `git apply --cached <patch>`.
+Never `git add -A`, `git add .` or `git add -u`. For a split file, `git add -p` is interactive and won't run here: write the batch's hunks from `git diff -- <file>` to a patch in the scratchpad and stage them with `git apply --cached --recount <patch>` (`--recount` fixes the line counts in a hunk you cut in two). An untracked file has no diff until `git add -N <file>` tells git about it without staging its content.
 
 Then check that what is staged is exactly the batch:
 
