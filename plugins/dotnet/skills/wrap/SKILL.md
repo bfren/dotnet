@@ -36,8 +36,8 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 | `R.True` / `R.False` / `R.Ok()` | `R.Wrap(true)`, `new Ok<bool>(true)` | Named; `R.Ok()` is "it worked" with no value (`docs/decisions.md`). `R.True.cs` |
 | `M.Wrap(nullable)` | `x is null ? M.None : x` | `M.Wrap` turns `null` into `None`. `docs/maybe-and-result.md` |
 | `M.None` (or `return M.None;`) | `new None()`, `default(Maybe<T>)` in normal code | Reads as intent. Use `default(Maybe<T>)` only when boxing to `object` (CLAUDE.md, IDE0004) |
-| `R.Try(() => int.Parse(s, F.DefaultCulture))` | `try { … } catch (Exception ex) { return R.Fail(ex); }` | Same result, sets `Kind` from the exception. `R.Try.cs` |
-| `M.ParseInt32(s)`, `M.ParseEnum<DayOfWeek>(s)` and the other `M.Parse…` | `int.TryParse(s, out var x) ? x : M.None`, `Enum.TryParse` | Uses `F.DefaultCulture`. `ParseEnum` is case-sensitive and gives `None` for a number that isn't a member. `docs/maybe-and-result.md` |
+| `R.Try(() => int.Parse(s, F.DisplayCulture))` | `try { … } catch (Exception ex) { return R.Fail(ex); }` | Same result, sets `Kind` from the exception. `R.Try.cs` |
+| `M.ParseInt32(s)`, `M.ParseEnum<DayOfWeek>(s)` and the other `M.Parse…` | `int.TryParse(s, out var x) ? x : M.None`, `Enum.TryParse` | Uses `F.DisplayCulture`, as they read what people type. `ParseEnum` is case-sensitive and gives `None` for a number that isn't a member. `docs/maybe-and-result.md` |
 | `list.FirstOrNone()`, `dict.GetValueOrNone(k)` | `FirstOrDefault()` then a null check | No sentinel values. `docs/chaining.md` |
 
 ## Chaining
