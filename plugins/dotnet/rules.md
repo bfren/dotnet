@@ -41,7 +41,7 @@ Load the `wrap` skill before writing, changing or reviewing code that uses Wrap,
 
 ## Culture
 
-Format and parse every value with an explicit culture, never the current one: pass it to `ToString`, `Convert.ToString`, `TryParse` and `string.Format`. Use `F.DefaultCulture` in code that references Wrap, otherwise `CultureInfo.InvariantCulture`. For string interpolation use `string.Create(culture, $"…")`, and with a `StringBuilder` append `Convert.ToString(value, culture)`, because plain `$"…"` and `Append(value)` use the current culture. Output must look the same on every server.
+Format and parse every value with an explicit culture, never the current one: pass it to `ToString`, `Convert.ToString`, `TryParse` and `string.Format`. In code that references Wrap, use `F.DisplayCulture` for text people read or type, and `CultureInfo.InvariantCulture` for values a machine reads back (IDs, URLs, database text); without Wrap, always use `CultureInfo.InvariantCulture`. For string interpolation use `string.Create(culture, $"…")`, and with a `StringBuilder` append `Convert.ToString(value, culture)`, because plain `$"…"` and `Append(value)` use the current culture. Output must look the same on every server.
 
 ## Embedded files
 
