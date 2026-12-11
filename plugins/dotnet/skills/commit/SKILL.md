@@ -1,11 +1,14 @@
 ---
 name: commit
 description: Sort the uncommitted changes in a bfren .NET repository into one or more batches, each with a commit message that references its issue, then stage one batch at a time so the user can copy the message and commit it themselves. Never commits. Use for "commit this in batches", "stage the commits", "what should the commits be", /dotnet:commit.
+argument-hint: "[any notes on how to split]"
 ---
 
 # Stage uncommitted work in batches
 
 This skill turns a session's uncommitted changes into a short series of commits. First it proposes the whole list of batches and their messages, and stages nothing until the user agrees. Then it stages the batches one at a time and gives each one's message, and the user commits each batch themselves. Read the repository's `CLAUDE.md` first: where it differs, it wins.
+
+The request: $ARGUMENTS
 
 Running this skill is the user's request to stage files, their own edits in `src` and `apps` included, one batch at a time. It is not a request to commit, push or open a PR (`rules.md` - "Before acting"): never run `git commit`, `git push`, `git stash` or `git reset --hard`.
 
@@ -21,7 +24,11 @@ git log --format=%s -20         # recent messages, to match their style and avoi
 
 Read each untracked file too: `git diff` doesn't show them.
 
-If something is already staged, stop before proposing anything: list the staged files and ask whether to leave them for the user to commit first, or to unstage them (`git restore --staged <file>`) and include them in the batches.
+Stop before proposing anything if:
+
+- **The branch is wrong.** Other sessions may share this checkout and switch its branch. If it isn't the branch this session's work was meant for, say so and wait.
+- **Something is already staged.** List the staged files and ask whether to leave them for the user to commit first, or to unstage them (`git restore --staged <file>`) and include them in the batches.
+- **Files changed that this conversation didn't touch.** List them and ask whether they belong in these batches or are someone else's work to leave alone.
 
 ## 2. Propose the batches
 
@@ -47,7 +54,18 @@ If the branch is `main` or names no issue and the conversation names none either
 
 Show the plan as a numbered list: each batch's message, then its files (and which hunks, for a split file). Leave out files that shouldn't be committed (build output, secrets, scratch files), and say which and why. Then stop and ask the user to agree to it or change it. Stage nothing until they agree; if they change it, show the new plan and ask again.
 
-## 3. Stage one batch
+## 3. Build and test
+
+Once the plan is agreed, and if any batch touches code or tests, build and test the finished working tree once before staging the first batch:
+
+```bash
+dotnet build
+dotnet test
+```
+
+Run `dotnet test` in the background if it may take more than two minutes. If either fails, stop and report it with the output; stage nothing. Skip this if the user says the tests were already run on this exact tree. Intermediate commits aren't checked, so say at the end that only the final tree was tested.
+
+## 4. Stage one batch
 
 Stage only the batch's files, by name:
 
@@ -55,7 +73,7 @@ Stage only the batch's files, by name:
 git add -- <file> <file>
 ```
 
-Never `git add -A`, `git add .` or `git add -u`. For a split file, `git add -p` is interactive and won't run here: write the batch's hunks from `git diff -- <file>` to a patch in the scratchpad and stage them with `git apply --cached --recount <patch>` (`--recount` fixes the line counts in a hunk you cut in two). An untracked file has no diff until `git add -N <file>` tells git about it without staging its content.
+Never `git add -A`, `git add .` or `git add -u`. Stage a deleted file by name too: `git rm -- <file>`. For a split file, `git add -p` is interactive and won't run here: write the batch's hunks from `git diff -- <file>` to a patch in the scratchpad and stage them with `git apply --cached --recount <patch>` (`--recount` fixes the line counts in a hunk you cut in two). An untracked file has no diff until `git add -N <file>` tells git about it without staging its content.
 
 Then check that what is staged is exactly the batch:
 
@@ -71,15 +89,16 @@ Adding decimal and double route parameter types - #50
 
 Then wait for the user to commit it.
 
-## 4. Next batch
+## 5. Next batch
 
 When the user says it's committed, check it before staging the next batch:
 
 ```bash
+git branch --show-current       # still the same branch
 git diff --cached --stat        # should print nothing
 git log -1 --format=%s          # the commit the user made
 ```
 
-If something is still staged, the commit didn't happen: say so and wait. If the user changed the message or the files, carry on from what was committed: look at `git status --porcelain` again and adjust the remaining batches if they no longer fit.
+If the branch has changed, stop and tell the user. If something is still staged, the commit didn't happen: say so and wait. If the user changed the message or the files, carry on from what was committed: look at `git status --porcelain` again and adjust the remaining batches if they no longer fit.
 
-Repeat step 3 until every batch is committed, then say so in a line, with any uncommitted files left out on purpose.
+Repeat step 4 until every batch is committed. Then run `git status --porcelain`: it should list only the files left out on purpose. Say in a line that every batch is committed, which files were left out and why, and that only the final tree was tested.
