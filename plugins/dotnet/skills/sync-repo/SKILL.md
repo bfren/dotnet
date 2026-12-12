@@ -1,6 +1,7 @@
 ---
 name: sync-repo
-description: Bring a bfren .NET checkout back in line with GitHub - if the checked-out branch's PR has merged and the branch was deleted on GitHub, switch back to main and pull, and delete local branches whose PRs have merged. Acts on the current repository, or with `all` in bfren/dotnet on every repository in its workspace. Use for "sync the repo", "reset and pull", "tidy up branches", /sync-repo.
+description: Switch to main and tidy merged branches
+when_to_use: Bring a bfren .NET checkout back in line with GitHub - if the checked-out branch's PR has merged and the branch was deleted on GitHub, switch back to main and pull, and delete local branches whose PRs have merged. Acts on the current repository, or with `all` in bfren/dotnet on every repository in its workspace. Use for "sync the repo", "reset and pull", "tidy up branches", /sync-repo.
 argument-hint: "[all]"
 context: fork
 model: haiku

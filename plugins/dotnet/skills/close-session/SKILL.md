@@ -1,6 +1,7 @@
 ---
 name: close-session
-description: Close a work session in a bfren .NET repository before its PR merges - check the branch, CI and review threads against git and GitHub, record the session's major decisions where they belong, and make sure the PR body is complete, then hand over. Run it once, before merging; after the merge, /sync-repo switches to main and deletes the branch. Use for "close the session", "wrap up", "end of session", "we're done here", /close-session.
+description: Check CI and the PR before merging
+when_to_use: Close a work session in a bfren .NET repository before its PR merges - check the branch, CI and review threads against git and GitHub, record the session's major decisions where they belong, and make sure the PR body is complete, then hand over. Run it once, before merging; after the merge, /sync-repo switches to main and deletes the branch. Use for "close the session", "wrap up", "end of session", "we're done here", /close-session.
 ---
 
 # Close a work session
