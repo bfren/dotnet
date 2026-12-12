@@ -1,16 +1,16 @@
 ---
 name: commit
-description: Sort the uncommitted changes in a bfren .NET repository into one or more batches, each with a commit message that references its issue, then stage one batch at a time so the user can copy the message and commit it themselves. Never commits. Use for "commit this in batches", "stage the commits", "what should the commits be", /dotnet:commit.
+description: Sort the uncommitted changes in a bfren .NET repository into one or more batches, each with a commit message that references its issue, then stage one batch at a time so the user can copy the message and commit it themselves, then push the branch and open its PR or bring the open one up to date. Never commits. Use for "commit this in batches", "stage the commits", "what should the commits be", /dotnet:commit.
 argument-hint: "[any notes on how to split]"
 ---
 
 # Stage uncommitted work in batches
 
-This skill turns a session's uncommitted changes into a short series of commits. First it proposes the whole list of batches and their messages, and stages nothing until the user agrees. Then it stages the batches one at a time and gives each one's message, and the user commits each batch themselves. Read the repository's `CLAUDE.md` first: where it differs, it wins.
+This skill turns a session's uncommitted changes into a short series of commits. First it proposes the whole list of batches and their messages, and stages nothing until the user agrees. Then it stages the batches one at a time and gives each one's message, and the user commits each batch themselves. Once the last batch is committed, it pushes the branch and opens a PR, or updates the one already open. Read the repository's `CLAUDE.md` first: where it differs, it wins.
 
 The request: $ARGUMENTS
 
-Running this skill is the user's request to stage files, their own edits in `src` and `apps` included, one batch at a time. It is not a request to commit, push or open a PR (`rules.md` - "Before acting"): never run `git commit`, `git push`, `git stash` or `git reset --hard`.
+Running this skill is the user's request to stage files, their own edits in `src` and `apps` included, one batch at a time, and once every batch is committed, to push the branch and open its PR or edit the open PR (step 6). It is not a request to commit (`rules.md` - "Before acting"): never run `git commit`, `git stash` or `git reset --hard`, and never force-push or push to `main`.
 
 ## 1. Gather
 
@@ -101,4 +101,28 @@ git log -1 --format=%s          # the commit the user made
 
 If the branch has changed, stop and tell the user. If something is still staged, the commit didn't happen: say so and wait. If the user changed the message or the files, carry on from what was committed: look at `git status --porcelain` again and adjust the remaining batches if they no longer fit.
 
-Repeat step 4 until every batch is committed. Then run `git status --porcelain`: it should list only the files left out on purpose. Say in a line that every batch is committed, which files were left out and why, and that only the final tree was tested.
+Repeat step 4 until every batch is committed. Then run `git status --porcelain`: it should list only the files left out on purpose. Go on to step 6.
+
+## 6. Push and open or update the PR
+
+Don't ask first: pushing and the PR are the expected end of this skill. If the branch is `main`, stop and ask instead (`rules.md` - "Before acting").
+
+Push the branch, setting its upstream the first time:
+
+```bash
+git push -u origin HEAD
+```
+
+Never force-push. If the push is rejected because the remote branch has commits this one doesn't, stop and report it: don't pull, rebase or merge.
+
+Then find the branch's PR. Name the branch: without it, `gh` uses whatever is checked out.
+
+```bash
+gh pr list --head <branch> --state all --json number,url,state,baseRefName,title,body
+```
+
+- **No PR:** open one into the branch this one was cut from: `main`, unless the conversation says the user stacked it on another branch (`rules.md` - "Issues, branches and PRs"). If that is unclear, ask. Write the body to a file in the scratchpad and run `gh pr create --base <base> --head <branch> --title "<title>" --body-file <file>`. The title says what the PR changes, in the style of the commit messages without the issue number. The body says what changed and why, has `Closes #<issue>` for every issue the PR finishes, and ends with the session's attribution line, if it has one.
+- **An open PR:** compare its title and body with every commit on the branch (`git log --oneline origin/<base>..`). If the new commits leave them incomplete or stale, write the corrected body, keeping the rest of it as it is, its attribution line included, and apply it with `gh pr edit <pr> --body-file <file>` (add `--title` if the title no longer fits). Only claim what the commits show. If nothing needs changing, leave the PR alone.
+- **Only merged or closed PRs:** the branch's earlier work has already merged or been dropped. Stop and ask whether to open a new PR.
+
+Finish with a short summary: every batch is committed, which files were left out and why, that only the final tree was tested, and the PR's link, saying whether it was opened, updated (and what changed) or left as it was.
