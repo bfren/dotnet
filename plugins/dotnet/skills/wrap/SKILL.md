@@ -1,6 +1,7 @@
 ---
 name: wrap
-description: Idioms for writing C# with Wrap, the functional monad library (NuGet package Wrap). Use this skill whenever code uses or should use Wrap types or functions — Result<T>, Maybe<T>, Ok<T>, Failure, Some<T>, None, R.*, M.*, Monad<,>, [Failure("…")], Wrap.Extensions or Wrap.Linq — even if the user never mentions Wrap, and before writing or reviewing any such code. It lists which of several working forms the library's author prefers.
+description: Idioms for C# with Wrap
+when_to_use: Idioms for writing C# with Wrap, the functional monad library (NuGet package Wrap). Use this skill whenever code uses or should use Wrap types or functions — Result<T>, Maybe<T>, Ok<T>, Failure, Some<T>, None, R.*, M.*, Monad<,>, [Failure("…")], Wrap.Extensions or Wrap.Linq — even if the user never mentions Wrap, and before writing or reviewing any such code. It lists which of several working forms the library's author prefers.
 ---
 
 # Writing idiomatic Wrap

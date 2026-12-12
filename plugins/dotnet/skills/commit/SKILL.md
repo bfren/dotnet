@@ -1,6 +1,7 @@
 ---
 name: commit
-description: Sort the uncommitted changes in a bfren .NET repository into one or more batches, each with a commit message that references its issue, then stage one batch at a time so the user can copy the message and commit it themselves, then push the branch and open its PR or bring the open one up to date. Never commits. Use for "commit this in batches", "stage the commits", "what should the commits be", /dotnet:commit.
+description: Stage changes in batches with commit messages
+when_to_use: Sort the uncommitted changes in a bfren .NET repository into one or more batches, each with a commit message that references its issue, then stage one batch at a time so the user can copy the message and commit it themselves, then push the branch and open its PR or bring the open one up to date. Never commits. Use for "commit this in batches", "stage the commits", "what should the commits be", /dotnet:commit.
 argument-hint: "[any notes on how to split]"
 ---
 

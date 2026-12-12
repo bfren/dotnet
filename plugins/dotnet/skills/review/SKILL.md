@@ -1,6 +1,7 @@
 ---
 name: review
-description: Review a branch or pull request in a bfren .NET repository against the bfren rules in rules.md (culture, tests, XML docs, Wrap, layout, shared files matching Wrap, commit and PR conventions) and run /code-review for correctness, uncommitted changes included. A gate the user runs when they choose, mid-work or before merging. Use for "review the PR", "review this against the rules", "is this ready to merge", /dotnet:review [<pr>].
+description: Review a branch against the bfren rules
+when_to_use: Review a branch or pull request in a bfren .NET repository against the bfren rules in rules.md (culture, tests, XML docs, Wrap, layout, shared files matching Wrap, commit and PR conventions) and run /code-review for correctness, uncommitted changes included. A gate the user runs when they choose, mid-work or before merging. Use for "review the PR", "review this against the rules", "is this ready to merge", /dotnet:review [<pr>].
 argument-hint: "[<pr>]"
 ---
 

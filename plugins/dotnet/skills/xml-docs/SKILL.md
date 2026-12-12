@@ -1,6 +1,7 @@
 ---
 name: xml-docs
-description: Write or correct XML doc comments (///) in a bfren .NET project so the NuGet IntelliSense text is accurate, then verify the build and the generated XML. Use whenever adding, editing, reviewing or fixing /// comments, <summary>, <param>, <returns>, <inheritdoc> or crefs, or for "document this", "fix the docs", CS1591/CS1574 warnings.
+description: Write or fix XML doc comments
+when_to_use: Write or correct XML doc comments (///) in a bfren .NET project so the NuGet IntelliSense text is accurate, then verify the build and the generated XML. Use whenever adding, editing, reviewing or fixing /// comments, <summary>, <param>, <returns>, <inheritdoc> or crefs, or for "document this", "fix the docs", CS1591/CS1574 warnings.
 ---
 
 # XML doc comments
