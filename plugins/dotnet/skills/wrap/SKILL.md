@@ -6,7 +6,9 @@ when_to_use: Idioms for writing C# with Wrap, the functional monad library (NuGe
 
 # Writing idiomatic Wrap
 
-Wrap code that compiles can still be unidiomatic. Each entry below is **prefer** the first form, **not** the second, with the reason and where the repo backs it up. Paths are in the [Wrap repo](https://github.com/bfren/wrap). Read the source or XML docs for anything not here.
+Wrap code that compiles can still be unidiomatic. Each entry below is **prefer** the first form, **not** the second, with the reason and where the repo backs it up. Paths are in the [Wrap repo](https://github.com/bfren/wrap).
+
+For a method not listed here, read Wrap's cheat sheet, which has every method with a one-line example and what it returns: `../wrap/docs/cheat-sheet.md` if there is a `wrap` checkout beside this repository, otherwise `gh api repos/bfren/wrap/contents/docs/cheat-sheet.md -H "Accept: application/vnd.github.raw"`.
 
 Namespaces: `using Wrap;` (types, `R`, `M`, `E`), `using Wrap.Extensions;` (`Map`, `Bind`, `Match`, …), `using Wrap.Linq;` only for query syntax.
 
@@ -38,8 +40,9 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 | `M.Wrap(nullable)` | `x is null ? M.None : x` | `M.Wrap` turns `null` into `None`. `docs/maybe-and-result.md` |
 | `M.None` (or `return M.None;`) | `new None()`, `default(Maybe<T>)` in normal code | Reads as intent. Use `default(Maybe<T>)` only when boxing to `object` (CLAUDE.md, IDE0004) |
 | `R.Try(() => int.Parse(s, F.DisplayCulture))` | `try { … } catch (Exception ex) { return R.Fail(ex); }` | Same result, sets `Kind` from the exception. `R.Try.cs` |
-| `M.ParseInt32(s)`, `M.ParseEnum<DayOfWeek>(s)` and the other `M.Parse…` | `int.TryParse(s, out var x) ? x : M.None`, `Enum.TryParse` | Uses `F.DisplayCulture`, as they read what people type. `ParseEnum` is case-sensitive and gives `None` for a number that isn't a member. `docs/maybe-and-result.md` |
+| `M.Parse<int>(s)`, `M.ParseEnum<DayOfWeek>(s)` and the other `M.Parse…` | `int.TryParse(s, out var x) ? x : M.None`, `Enum.TryParse`, or the `M.ParseInt32` removed in 3.0 | Uses `F.DisplayCulture`, as they read what people type; pass `CultureInfo.InvariantCulture` as the second argument for text a machine wrote. `ParseEnum` is case-sensitive and gives `None` for a number that isn't a member. `docs/maybe-and-result.md` |
 | `list.FirstOrNone()`, `dict.GetValueOrNone(k)` | `FirstOrDefault()` then a null check | No sentinel values. `docs/chaining.md` |
+| `UserId.Wrap(42)` | `new UserId { Value = 42 }`, `42.WrapId<UserId>()` | Shortest, and uses `Wrap` like `M.Wrap`, `R.Wrap` and `Postcode.Wrap(…)` on any `Monad<TSelf, T>`. Keep `WrapId` for generic code that has only a number and an ID type parameter. `docs/decisions.md` |
 
 ## Chaining
 
@@ -59,7 +62,7 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 | `maybes.Values()` / `results.Values()` | the obsolete `Filter()`, or a loop with `is Some<T>` | The unwrapped values; `None` and `Failure` items are dropped. `docs/chaining.md` |
 | `results.Failures()`, `results.Partition()` | two passes with `Where` | `Partition()` gives `(values, failures)` in one read. |
 | `results.Collect()` / `maybes.Collect()` | a loop that stops at the first failure | One `Result<IEnumerable<T>>` or the first `Failure`, as Rust's `collect`. `ids.Select(LoadAsync).CollectAsync()` awaits each in turn. `docs/chaining.md` |
-| `strings.FilterMap(s => M.ParseInt32(s))` | `strings.Select(s => M.ParseInt32(s)).Values()` | Rust's `filter_map`, on any list. Not the obsolete two-callback `FilterMap(test, f)`, which is `Values().Where(test).Select(f)`. |
+| `strings.FilterMap(s => M.Parse<int>(s))` | `strings.Select(s => M.Parse<int>(s)).Values()` | Rust's `filter_map`, on any list. Not the obsolete two-callback `FilterMap(test, f)`, which is `Values().Where(test).Select(f)`. |
 
 ## Async
 
@@ -88,7 +91,7 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 | `[Failure("User {UserId} was not found", Kind = nameof(FailureKind.NotFound))] public static partial Failure UserNotFound(int userId);` | hand-written `R.Fail(…).WithContext(…).WithKind(…)` repeated at call sites | Generator sets context to `Class.Method()`, ends the message with a full stop, stores an `Exception` parameter and makes it `Error`. Placeholders must match parameter names (`WRAP001`–`WRAP007`). `docs/maybe-and-result.md`, `tests/Tests.Generators` |
 | a built-in `FailureKind`: `Invalid` (bad input, a 400), `NotFound`, `Conflict`, `Unauthenticated`, `Forbidden`, `Unavailable`, `Timeout`, `Cancelled`, `Unexpected` | a made-up kind such as `"BadRequest"` | Middleware maps these. Only add your own as `new("MyApp.Name")`, prefixed. `FailureKind.cs` |
 | `.WithContext(…)`, `.WithKind(…)`, `.WithLevel(…)`, `.WithMessage(…)`, `.WithArgs(…)` | `Ctx`, `Kind`, `Lvl`, `Msg`, `Arg` | Renamed in 2.0. `docs/migration-v2.md` |
-| `failure.Level.ToMsLevel()` and your own logger | `F.Log`, `R.Pass`, logging in `Audit` | Removed in 2.0: Wrap doesn't log. |
+| `logger.Log(failure)` / `logger.TryLog(failure)` on your own `ILogger` | `F.Log`, `R.Pass`, logging in `Audit`, or a hand-written `logger.Log(failure.Level.ToMsLevel(), …)` | `F.Log` was removed in 2.0, so there is nothing to set up globally. `Log` uses the failure's level, exception, template and arguments, in a scope named by its context; `TryLog` ignores anything the logger throws. `docs/decisions.md` |
 
 ## Monad<TSelf, T> wrapper types
 
