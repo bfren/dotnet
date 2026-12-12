@@ -112,3 +112,5 @@ Only the user merges PRs, so everything in `main` has been through them: never r
 Usually the user writes the code in `src` and `apps`, and Claude writes tests and benchmarks. Commit, push, open a PR or edit a PR's body only when the user asks. Code in `src` and `apps` is the user's to commit unless they say Claude may; Claude may commit the other files it wrote. Stage only the files you changed, never the user's own edits, so `git add -A` is out.
 
 Ask first before deleting files or branches, resetting history, force-pushing, changing CI workflows, or pushing to `main`.
+
+Another repository's checkout, such as `../wrap`, is read-only from this session unless the user says otherwise: other sessions may be working in it. Read its files, or its merged code with `git -C ../wrap show origin/main:<path>` or `git -C ../wrap grep <pattern> origin/main`. Don't switch its branch, pull, stash, reset, commit or write files there.
