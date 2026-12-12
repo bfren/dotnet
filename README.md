@@ -61,7 +61,7 @@ Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pu
 
 This repository is a Claude Code plugin marketplace (`bfren-dotnet`) with one plugin, `dotnet` (`plugins/dotnet`):
 
-* `rules.md` - the conventions shared by every .NET repository (build and test, style, layout, culture, XML doc comments, tests, issues, branches and PRs, and where to record why). A `SessionStart` hook loads it into every session, so it also holds in cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections.
+* `rules.md` - the conventions shared by every .NET repository (build and test, style, layout, Wrap, functional C#, culture, XML doc comments, tests, issues, branches and PRs, and where to record why). A `SessionStart` hook loads it into every session, so it also holds in cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections.
 * `skills/` - shared skills, each described in its `SKILL.md`:
   * `wrap` and `xml-docs` - writing idiomatic Wrap code and XML doc comments.
   * `commit` (`/dotnet:commit`) - sorts uncommitted changes into batches with commit messages, stages one batch at a time for you to commit, then pushes the branch and opens its PR or updates the open one.

@@ -37,11 +37,23 @@ A field with no initialiser stays on one line.
 
 ## Wrap
 
-Load the `wrap` skill before writing, changing or reviewing code that uses Wrap, tests included.
+Load the `wrap` skill before writing, changing or reviewing code that uses Wrap, tests included. For values that can fail or be missing, use Wrap, not `Result<T, E>`, `Option<T>` or another functional library.
+
+## Functional C#
+
+- Model data as records. Model variants as `closed` record hierarchies or `union` types, and use switch expressions over them.
+- Return a `Failure` for errors at request time and from domain logic. Configuration errors throw at startup. Throw elsewhere only where the API says so (`Unwrap`, `Expect`).
+- `bool` is fine for predicates and the `TryX` pattern. Return a union when the caller has to act on more than one reason.
+- Don't add a discard arm (`_ =>`) to a `switch` over a union, unless an analyser (IDE0010) or a measured cost needs one. Say which in a comment.
+- Fewer allocations beat neater syntax. LINQ is fine off the hot path; on a hot path, measure, and use a loop if LINQ costs more.
+- Use `ImmutableArray<T>` or frozen collections for fixed data. Give an `ImmutableArray<T>` out as itself, not as `IEnumerable<T>` or `IReadOnlyList<T>`: the interface copies it onto the heap, and a `foreach` through it allocates too.
+- A mutable builder is fine when it is locked before use (Merlin's `Router`).
+- Choose struct or class for each type by measuring, and record the reason with the project's decisions.
+- Extensions: classic `this` methods in partial static classes, one method per file. Use extension blocks only for extension properties, static members or operators.
 
 ## Culture
 
-Format and parse every value with an explicit culture, never the current one: pass it to `ToString`, `Convert.ToString`, `TryParse` and `string.Format`. In code that references Wrap, use `F.DisplayCulture` for text people read or type, and `CultureInfo.InvariantCulture` for values a machine reads back (IDs, URLs, database text); without Wrap, always use `CultureInfo.InvariantCulture`. For string interpolation use `string.Create(culture, $"…")`, and with a `StringBuilder` append `Convert.ToString(value, culture)`, because plain `$"…"` and `Append(value)` use the current culture. Output must look the same on every server.
+Format and parse every value with an explicit culture, never the current one: pass it to `ToString`, `Convert.ToString`, `TryParse` and `string.Format`. Use `F.DisplayCulture` for text people read or type, and `CultureInfo.InvariantCulture` for values a machine reads back (IDs, URLs, database text). For string interpolation use `string.Create(culture, $"…")`, and with a `StringBuilder` append `Convert.ToString(value, culture)`, because plain `$"…"` and `Append(value)` use the current culture. Output must look the same on every server.
 
 ## Embedded files
 
