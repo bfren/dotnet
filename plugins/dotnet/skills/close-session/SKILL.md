@@ -39,7 +39,7 @@ Only major decisions: a choice someone is likely to undo without knowing why, or
 
 - **About specific code**: check the code has a comment saying what and why. If not, add it on the branch.
 - **Intended behaviour Claude would otherwise report or "fix"**: a line in the repository's `CLAUDE.md`, on the branch.
-- **Settles a `decision` issue**: check the branch gives the design doc a short entry with the outcome, a sentence of why and the issue link. If not, add it on the branch.
+- **Settles a decision**: check the branch gives the design doc a short entry with the outcome, a sentence of why and the issue or PR link. If not, add it on the branch, unless the user docs, XML docs, a test or a code comment already say it.
 - **A rule that might hold in every .NET repository**: don't write it anywhere. List it in the hand-over in one line; only the user adds rules.
 
 Don't commit these changes: list them in step 4 and let the user decide. Code in `src` and `apps` is the user's to commit (`rules.md` - "Before acting").

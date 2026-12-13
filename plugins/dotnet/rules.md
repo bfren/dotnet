@@ -95,7 +95,7 @@ Commit messages say what changed and why, start with an -ing verb, and end with 
 - **Why some code is the way it is:** a comment beside the code.
 - **What changed and why:** the PR body and commit messages, which stay in the history.
 - **Behaviour that is intended and Claude would otherwise report or "fix":** the repository's `CLAUDE.md`. It is loaded into every session, so keep it to that.
-- **Decisions:** while open, a GitHub issue labelled `decision` (create the label with `gh label create decision` if it is missing), holding the question, the options and the discussion. Once settled, the design doc gets one short entry - the outcome, a sentence of why, and the issue link - and the issue closes. Don't copy the discussion into the doc. `gh issue list --label decision` lists the repository's open ones.
+- **Decisions:** while open, a GitHub issue labelled `decision` (create the label with `gh label create decision` if it is missing), holding the question, the options and the discussion. Once settled, the design doc gets one short entry - the outcome, a sentence of why, and the issue or PR link - and the issue closes. Add an entry only for a choice someone might otherwise reverse, and not if the user docs, XML docs, a test or a code comment already say it. Don't copy the discussion into the doc. `gh issue list --label decision` lists the repository's open ones.
 
 Only the user adds rules to this file. An idea for one goes to the user in a line, not into a change.
 
