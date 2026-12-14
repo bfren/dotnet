@@ -15,7 +15,7 @@ Running this skill is not a request to commit, push or edit the PR (`rules.md` -
 Work out the PR from this conversation, then check it against git and GitHub rather than trusting earlier messages, which may be out of date. The session's context is large by now and every turn re-reads all of it, so gather everything in ONE Bash call: run this block as it is, with `<pr>` filled in. Name the PR: without a number, `gh` uses whatever branch is checked out. Don't use a plan or todo tool for this skill: each update is another turn.
 
 ```bash
-pr=<pr>
+pr=<pr>; git fetch -q   # so origin/<base> below is current
 echo "--- branch"; git branch --show-current; git status -sb | head -5
 echo "--- not pushed"; git log --oneline @{u}.. 2>&1
 gh pr view $pr --json number,url,state,baseRefName,closingIssuesReferences,comments,reviews,body -q '
@@ -23,8 +23,8 @@ gh pr view $pr --json number,url,state,baseRefName,closingIssuesReferences,comme
   "closes: \([.closingIssuesReferences[] | "#\(.number)"] | join(" "))",
   "--- comments and reviews (\(.comments | length) + \(.reviews | length))",
   ((.comments + .reviews)[] | select(.body != "") | "\(.author.login): \(.body | gsub("\\s+"; " ") | .[0:150])"),
-  "--- body", .body'
-base=$(gh pr view $pr --json baseRefName -q .baseRefName)
+  "--- body", .body' 2>/dev/null || echo "--- gh pr view $pr failed: run it alone to see why"   # 2>/dev/null drops gh's hint for open PRs
+base=$(gh pr view $pr --json baseRefName -q .baseRefName 2>/dev/null)
 echo "--- commits (origin/$base..)"; git log --oneline "origin/$base.."
 echo "--- checks not passing"; gh pr checks $pr --json name,bucket -q '.[] | select(.bucket != "pass" and .bucket != "skipping") | "\(.bucket): \(.name)"' 2>&1
 echo "--- unresolved threads"; gh api graphql -F owner='{owner}' -F repo='{repo}' -F pr=$pr -f query='query($owner:String!,$repo:String!,$pr:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$pr){reviewThreads(first:100){nodes{isResolved path line comments(first:1){nodes{author{login} body}}}}}}}' -q '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) | "\(.path):\(.line) \(.comments.nodes[0].author.login): \(.comments.nodes[0].body | gsub("\\s+"; " ") | .[0:150])"'
