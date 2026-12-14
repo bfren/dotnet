@@ -50,6 +50,7 @@ Load the `wrap` skill before writing, changing or reviewing code that uses Wrap,
 - A mutable builder is fine when it is locked before use (Merlin's `Router`).
 - Choose struct or class for each type by measuring, and record the reason with the project's decisions.
 - Extensions: classic `this` methods in partial static classes, one method per file. Use extension blocks only for extension properties, static members or operators.
+- When a property needs logic in an accessor (validating, normalising, lazy setup), use the `field` keyword, not a private backing field: `get => field ?? http.User;` (Merlin's `Req.User`). Keep a named field only when another member must read or write it past the accessor's logic, or when it is not one property's backing store, and say why in a comment beside it (Wrap's `Monad`). IDE0032 suggests the change in the editor.
 
 ## Culture
 
