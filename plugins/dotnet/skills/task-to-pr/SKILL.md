@@ -33,7 +33,7 @@ Restate the task in one or two sentences and give the plan in plain words. Say t
 
 ## 2. Branch
 
-Work in the current checkout, following `rules.md` ("Issues, branches and PRs").
+Work in the current checkout, following `rules.md` ("Issues, branches and PRs"), not a worktree: the other skills and `/sync-repo` all work on the checkout, and one task runs at a time.
 
 - Already on the task's branch (for a PR being continued, its `headRefName`): stay on it.
 - Otherwise, if `git status --porcelain` shows uncommitted changes, ask before switching: they would move with you. Then cut the branch: `git switch main`, `git pull`, `git switch -c <issue>-<slug>`. For a PR being continued: `git fetch`, then `git switch <headRefName>`.
@@ -119,7 +119,7 @@ Then, in this order:
 
 - Done when the last round's review agent reported no blocking or Lean findings AND the only unresolved threads are people's threads you answered and left open.
 - Otherwise add 1 to the round counter and go back to 4a.
-- After round 3 with something still open, stop: tell the user what is left and ask whether to run more rounds.
+- After round 3 with something still open, stop: tell the user what is left and ask whether to run more rounds. Three rounds, because the first finds most real problems and the second checks the fixes; later rounds mostly find new trims.
 
 Before reporting, check the PR body still matches every commit on the branch (`git log --oneline origin/main..`) and correct it with `gh pr edit <pr> --body-file <file>` if not.
 
