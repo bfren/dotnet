@@ -12,26 +12,31 @@ Running this skill is not a request to commit, push or edit the PR (`rules.md` -
 
 ## 1. Gather
 
-Work out the issues, branch and PR from this conversation, then check each against git and GitHub rather than trusting earlier messages, which may be out of date. Name the PR in every command: without a number, `gh` uses whatever branch is checked out. If the branch has no upstream, `@{u}` fails: use `origin/<branch>..` instead.
+Work out the PR from this conversation, then check it against git and GitHub rather than trusting earlier messages, which may be out of date. The session's context is large by now and every turn re-reads all of it, so gather everything in ONE Bash call: run this block as it is, with `<pr>` filled in. Name the PR: without a number, `gh` uses whatever branch is checked out. Don't use a plan or todo tool for this skill: each update is another turn.
 
 ```bash
-git branch --show-current           # still the session's branch?
-git status -sb                      # uncommitted work, and commits not pushed
-git log --oneline @{u}..            # the unpushed commits themselves
-gh pr view <pr> --json number,url,state,baseRefName,body
-gh pr checks <pr>                   # CI on the PR's latest commit
-gh issue view <issue> --json state,title,body
+pr=<pr>
+echo "--- branch"; git branch --show-current; git status -sb | head -5
+echo "--- not pushed"; git log --oneline @{u}.. 2>&1
+gh pr view $pr --json number,url,state,baseRefName,closingIssuesReferences,comments,reviews,body -q '
+  "--- PR #\(.number) \(.state) into \(.baseRefName): \(.url)",
+  "closes: \([.closingIssuesReferences[] | "#\(.number)"] | join(" "))",
+  "--- comments and reviews (\(.comments | length) + \(.reviews | length))",
+  ((.comments + .reviews)[] | select(.body != "") | "\(.author.login): \(.body | gsub("\\s+"; " ") | .[0:150])"),
+  "--- body", .body'
+base=$(gh pr view $pr --json baseRefName -q .baseRefName)
+echo "--- commits (origin/$base..)"; git log --oneline "origin/$base.."
+echo "--- checks not passing"; gh pr checks $pr --json name,bucket -q '.[] | select(.bucket != "pass" and .bucket != "skipping") | "\(.bucket): \(.name)"' 2>&1
+echo "--- unresolved threads"; gh api graphql -F owner='{owner}' -F repo='{repo}' -F pr=$pr -f query='query($owner:String!,$repo:String!,$pr:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$pr){reviewThreads(first:100){nodes{isResolved path line comments(first:1){nodes{author{login} body}}}}}}}' -q '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) | "\(.path):\(.line) \(.comments.nodes[0].author.login): \(.comments.nodes[0].body | gsub("\\s+"; " ") | .[0:150])"'
 ```
 
-If the checkout is on another branch, another session may be working in it: don't switch, and say so in the hand-over. `gh pr checks` exits non-zero with "no checks reported" when the repository runs no CI on PRs (bfren/dotnet runs none): report that as no CI, not as a failure. If the PR has already merged, say that this skill is for before the merge, suggest `/sync-repo`, and stop. If there is no PR yet, say so and offer to open one; on a yes, open it as `rules.md` says ("Issues, branches and PRs") and carry on, otherwise skip the PR checks and step 3.
+Reading the output:
 
-Also find review comments left open: `gh pr view <pr> --comments`, and for unresolved review threads
-
-```bash
-gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved path line comments(first:1){nodes{body}}}}}}}' -f o=bfren -f r=<repo> -F n=<pr> -q '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not)'
-```
-
-Read each issue the PR closes: if the PR doesn't finish one, note what is left for steps 3 and 4. If it's unclear why something in the branch was done, say so rather than guessing a reason.
+- **Branch:** if the checkout is on another branch, another session may be working in it: don't switch, and say so in the hand-over. "no upstream configured" under "not pushed" means the branch was never pushed.
+- **PR:** if it has merged, say that this skill is for before the merge, suggest `/sync-repo`, and stop. If there is no PR yet, say so and offer to open one; on a yes, open it as `rules.md` says ("Issues, branches and PRs") and carry on, otherwise skip step 3.
+- **Checks:** nothing listed means every check passed. "no checks reported" means the repository runs no CI on PRs (bfren/dotnet runs none): report that as no CI, not as a failure.
+- **Comments and threads:** each shows its first 150 characters. Read one in full only when that start shows it asks for something that has no answer below it.
+- **Issues:** check that the PR finishes each issue under "closes", from what the conversation already shows of it; run `gh issue view <issue> --json body` only for one it doesn't. If the PR doesn't finish one, note what is left for steps 3 and 4. If it's unclear why something in the branch was done, say so rather than guessing a reason.
 
 ## 2. Record major decisions
 
@@ -46,7 +51,7 @@ Don't commit these changes: list them in step 4 and let the user decide. Code in
 
 ## 3. Check the PR body
 
-The PR body is the history of the change, so it must say what changed and why, and have `Closes #<issue>` for every issue the PR finishes. Compare it with the commits (`git log --oneline origin/<base>..`) and with anything the session changed after the PR was opened. If something is missing or stale, write the corrected body, keeping the rest of it, including its attribution line, as it is. Show the user what changes and ask "shall I update the PR body?"; on a yes, apply it with `gh pr edit <pr> --body-file <file>`. Only claim what the commits or a command show. If the PR doesn't finish an issue (step 1), say in the body what is left and ask the user whether to keep its `Closes #<issue>`.
+The PR body is the history of the change, so it must say what changed and why, and have `Closes #<issue>` for every issue the PR finishes. Compare it with the commits step 1 listed and with anything the session changed after the PR was opened. If something is missing or stale, write the corrected body, keeping the rest of it, including its attribution line, as it is. Show the user what changes and ask "shall I update the PR body?"; on a yes, apply it with `gh pr edit <pr> --body-file <file>`. Only claim what the commits or a command show. If the PR doesn't finish an issue (step 1), say in the body what is left and ask the user whether to keep its `Closes #<issue>`.
 
 ## 4. Hand over
 
