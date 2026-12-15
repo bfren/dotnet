@@ -36,7 +36,7 @@ Reading the output:
 - **PR:** if it has merged, say that this skill is for before the merge, suggest `/sync-repo`, and stop. If there is no PR yet, say so and offer to open one; on a yes, open it as `rules.md` says ("Issues, branches and PRs") and carry on, otherwise skip step 3.
 - **Checks:** nothing listed means every check passed. "no checks reported" means the repository runs no CI on PRs (bfren/dotnet runs none): report that as no CI, not as a failure.
 - **Comments and threads:** each shows its first 150 characters. Read one in full only when that start shows it asks for something that has no answer below it.
-- **Issues:** check that the PR finishes each issue under "closes", from what the conversation already shows of it; run `gh issue view <issue> --json body` only for one it doesn't. If the PR doesn't finish one, note what is left for steps 3 and 4. If it's unclear why something in the branch was done, say so rather than guessing a reason.
+- **Issues:** "closes" is GitHub's list, which is empty for a PR into a branch other than the default (such as `v1`), so look for `Closes #<issue>` in the body too. The issue the branch is named for must have one: if it doesn't, see step 3. Check that the PR finishes each issue it closes, from what the conversation already shows of it; run `gh issue view <issue> --json body` only for one it doesn't. If the PR doesn't finish one, note what is left for steps 3 and 4. If it's unclear why something in the branch was done, say so rather than guessing a reason.
 
 ## 2. Record major decisions
 
@@ -51,7 +51,7 @@ Don't commit these changes: list them in step 4 and let the user decide. Code in
 
 ## 3. Check the PR body
 
-The PR body is the history of the change, so it must say what changed and why, and have `Closes #<issue>` for every issue the PR finishes. Compare it with the commits step 1 listed and with anything the session changed after the PR was opened. If something is missing or stale, write the corrected body, keeping the rest of it, including its attribution line, as it is. Show the user what changes and ask "shall I update the PR body?"; on a yes, apply it with `gh pr edit <pr> --body-file <file>`. Only claim what the commits or a command show. If the PR doesn't finish an issue (step 1), say in the body what is left and ask the user whether to keep its `Closes #<issue>`.
+The PR body is the history of the change, so it must say what changed and why, and have `Closes #<issue>` for every issue the PR finishes. Compare it with the commits step 1 listed and with anything the session changed after the PR was opened. If something is missing or stale, write the corrected body, keeping the rest of it, including its attribution line, as it is. Show the user what changes and ask "shall I update the PR body?"; on a yes, apply it with `gh pr edit <pr> --body-file <file>`. Only claim what the commits or a command show. If the PR doesn't finish an issue (step 1), say in the body what is left and ask the user whether to keep its `Closes #<issue>`. If the branch's issue has no `Closes` line, don't accept that, even if the body says `Part of #<issue>`: say what the issue still needs, if anything, and ask the user whether to add the line, moving what is left to a new issue, or leave it out.
 
 ## 4. Hand over
 
@@ -60,6 +60,7 @@ Give the user a short summary:
 - The PR link, its state and base, and CI on its latest commit.
 - Review threads still open, and anything uncommitted or unpushed (from steps 1 and 2), with the file for each.
 - What each issue still needs, if this PR doesn't finish it.
+- Any issue to close by hand after the merge, because the PR goes into a branch other than the default and GitHub ignores `Closes` there.
 - Rule ideas from step 2, one line each.
 - Follow-ups, one line each.
 

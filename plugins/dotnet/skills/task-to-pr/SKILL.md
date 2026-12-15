@@ -46,6 +46,7 @@ Work in the current checkout, following `rules.md` ("Issues, branches and PRs"),
 - Build with `-warnaserror` and run the tests as `rules.md` says ("Building and testing"). Gate on the exit codes, and fix everything they report.
 - Commit in the batches the `commit` skill describes (code, then tests, then docs), each message in the `rules.md` form ending with ` - #<issue>`, staging files by name. Then push with `git push -u origin HEAD`.
 - Write the body to a file in the scratchpad and open the PR with `gh pr create --base main --head <branch> --title "<title>" --body-file <file>`. The body says what changed and why, how it was tested, has `Closes #<issue>`, and ends with the session's attribution line, if it has one.
+- Never leave `Closes #<issue>` out on your own judgement. If the PR won't finish the issue, say what is left and ask the user before opening it: keep `Closes` and move what is left to a new issue, or write `Part of #<issue>` instead.
 
 ## 4. Review loop
 
@@ -121,7 +122,7 @@ Then, in this order:
 - Otherwise add 1 to the round counter and go back to 4a.
 - After round 3 with something still open, stop: tell the user what is left and ask whether to run more rounds. Three rounds, because the first finds most real problems and the second checks the fixes; later rounds mostly find new trims.
 
-Before reporting, check the PR body still matches every commit on the branch (`git log --oneline origin/main..`) and correct it with `gh pr edit <pr> --body-file <file>` if not.
+Before reporting, check the PR body still matches every commit on the branch (`git log --oneline origin/main..`) and correct it with `gh pr edit <pr> --body-file <file>` if not. Check its `Closes #<issue>` line too: if it says `Part of #<issue>` and the work has grown since, ask the user again (step 3).
 
 ## 5. Report
 
