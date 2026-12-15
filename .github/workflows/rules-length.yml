@@ -1,0 +1,31 @@
+name: Rules length
+
+on:
+  pull_request:
+  push:
+    branches:
+    - main
+
+permissions:
+  contents: read
+
+jobs:
+  rules-length:
+    runs-on: ubuntu-latest
+    steps:
+    -
+      name: Checkout Code
+      uses: actions/checkout@v7
+    -
+      name: Check rules.md length
+      env:
+        FILE: plugins/dotnet/rules.md
+        LIMIT: 9800 # Claude Code cuts hook output over about 10,000 characters down to a 2KB preview
+      run: |
+        # bytes, not characters: never fewer than the characters, and the same in every locale
+        size=$(wc -c < "$FILE")
+        echo "$FILE is $size bytes (limit $LIMIT)"
+        if [ "$size" -gt "$LIMIT" ]; then
+          echo "::error file=$FILE::$FILE is $size bytes, over the limit of $LIMIT. Trim it, or sessions only load the first 2KB."
+          exit 1
+        fi
