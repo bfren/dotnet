@@ -36,7 +36,6 @@ Go through `rules.md` section by section. For each section that applies to the b
 
 Some checks need more than `rules.md` says:
 
-- **Wrap**: load the `wrap` skill and check any code that uses Wrap, tests included, against it.
 - **XML docs**: load the `xml-docs` skill and check every `///` comment the branch adds or changes, and that new public members have one. The text must say what the code does.
 - **Shared files**: a change to a file shared across the repositories (`.editorconfig` and the nested ones, `.gitignore`, `.gitattributes`, `global.json`, workflows, `Directory.*.props`, `dependabot.yml`) must match Wrap, the reference, line by line, with only project names changed (`../wrap` beside this checkout, or `gh api repos/bfren/wrap/contents/<path> -H "Accept: application/vnd.github.raw"`). Name any drift either way. For a changed workflow, also trace each way it can run (push, PR, Dependabot, fork, release, `workflow_dispatch`): say which secrets and permissions each gets and what breaks.
 

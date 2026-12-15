@@ -63,7 +63,7 @@ Its prompt:
 > 2. These decisions are already made. Do not report them again unless you have a new concrete case: `<decisions list, or "none">`.
 > 3. Post all blocking and Lean findings as ONE GitHub review with event `COMMENT`: write the JSON `{"event":"COMMENT","body":"...","comments":[{"path":"...","line":N,"side":"RIGHT","body":"..."}]}` to a file in your scratchpad and run `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`. One inline comment per finding, on the line it is about (`start_line` plus `line` for a range). Every comment body starts with `**dotnet:review (round <N>): <Rules|Correctness|Lean> <number>**`, then gives the four parts of the finding (problem, rule or reason, fix, if we skip it). Start the review body with `dotnet:review (round <N>)`, then `What this change does:`, and end it with the verdict line. Put the nits in one line in the review body, and the "To confirm by running" items there too, each with the run that settles it.
 > 4. GitHub rejects the whole review if one comment sits on a line that is not part of the PR diff. Check each line against `gh pr diff <n>`. A finding outside the diff goes on the nearest changed line it belongs to, or into the review body.
-> 5. No blocking or Lean findings: post a review whose body is `dotnet:review (round <N>): no findings.`, plus the nits line if there is one.
+> 5. No blocking or Lean findings: post a review whose body is `dotnet:review (round <N>): no findings.`, plus the checks from point 1 and any nits, possible new issues and runs to confirm.
 > 6. Answer with the number of findings in each group and the review URL.
 
 ### 4b. Collect everything open
