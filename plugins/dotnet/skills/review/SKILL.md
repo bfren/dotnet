@@ -30,19 +30,15 @@ If the PR has merged or closed, say so and ask whether to review it anyway.
 
 ## 2. Check the rules
 
-The build enforces formatting and file headers, so leave those to it. Go through each changed file against the matching sections of `rules.md`, reading enough of the surrounding code to judge it, not only the diff lines. Each finding names the file and line, the rule (its `rules.md` section or the `CLAUDE.md` line), and what to change.
+Read `rules.md` first, even if the session seems to have it already: it is two folders up from this skill's base directory (`../../rules.md`), and a subagent may not have been given it. It is the only copy of the rules, so check against its text, not from memory.
 
-- **Layout**: field, constant and property initialisers go on their own line after the `=`, indented one level.
-- **Culture**: every `ToString`, `Convert.ToString`, `TryParse` and `string.Format` gets an explicit culture (where Wrap is referenced, `F.DisplayCulture` for text people read or type and `CultureInfo.InvariantCulture` for values a machine reads back, such as IDs, URLs and database text; otherwise `CultureInfo.InvariantCulture`); no plain `$"…"` or `StringBuilder.Append(value)` for values that format by culture.
+Go through `rules.md` section by section. For each section that applies to the branch, check every changed file it covers, and the commits and PR too, reading enough of the surrounding code to judge it, not only the diff lines. The build enforces formatting and file headers, so leave those to it. Each finding names the file and line, the rule (its `rules.md` section or the `CLAUDE.md` line), and what to change.
+
+Some checks need more than `rules.md` says:
+
 - **Wrap**: load the `wrap` skill and check any code that uses Wrap, tests included, against it.
-- **Functional C#**: data is records and variants are `closed` hierarchies or `union` types; request-time and domain errors return a `Failure`, and only startup configuration errors throw (or where the API says so); no `_ =>` arm in a `switch` over a union without a comment naming the analyser or measured cost; on a hot path, no LINQ or allocation a loop would avoid; fixed data in `ImmutableArray<T>` or frozen collections, and an `ImmutableArray<T>` given out as itself, not as `IEnumerable<T>` or `IReadOnlyList<T>`; a new struct-or-class choice has its reason recorded with the project's decisions; extensions are classic `this` methods in partial static classes, one per file, with extension blocks only for properties, static members or operators; a property with logic in an accessor uses the `field` keyword, and a named private backing field has a comment saying which other member reads or writes it past the accessor, or why it is not one property's backing store.
 - **XML docs**: load the `xml-docs` skill and check every `///` comment the branch adds or changes, and that new public members have one. The text must say what the code does.
-- **Tests**: a bug fix comes with a test that reproduces it; a new or changed feature has its tests updated in the matching `Tests.<Project>`; test classes are `public`; `// Arrange`, `// Act`, `// Assert`, `Rnd`, NSubstitute and the `Wrap.*.Testing` helpers; `TestContext.Current.CancellationToken` passed where a method takes a token, `Arg.Any<CancellationToken>()` in `Received()` checks.
-- **Embedded files**: no new `ResXFileRef` entries.
-- **Style suppressions**: a new pragma or `NoWarn` covers a single real exception and says why.
 - **Shared files**: a change to a file shared across the repositories (`.editorconfig` and the nested ones, `.gitignore`, `.gitattributes`, `global.json`, workflows, `Directory.*.props`, `dependabot.yml`) must match Wrap, the reference, line by line, with only project names changed (`../wrap` beside this checkout, or `gh api repos/bfren/wrap/contents/<path> -H "Accept: application/vnd.github.raw"`). Name any drift either way. For a changed workflow, also trace each way it can run (push, PR, Dependabot, fork, release, `workflow_dispatch`): say which secrets and permissions each gets and what breaks.
-- **Commits**: each message says what changed and why, starts with an -ing verb and ends with ` - #<issue>`.
-- **PR**, if there is one: the body says what changed and why, and has `Closes #<issue>` for every issue it finishes.
 
 Then look at each changed C# file for **Lean** findings, code that should not exist or should be smaller:
 
@@ -66,7 +62,7 @@ Check each of the rest yourself before sorting it: open the cited lines and any 
 - **A finding** when the diff, a file or a command shows the problem.
 - **To confirm by running** when it is a guess about what will happen at run time that running the change would settle: "might prompt for permission", "might ignore `model:`", "might skip the check". Write down the run that settles each one (what to run and what to watch for). These are not findings: don't offer to fix them until a run shows the problem.
 
-Mark each Rules or Correctness finding, from this step and step 2, **blocking** if it would make the code or skill do the wrong thing, otherwise **nit**. Lean findings are their own group, neither blocking nor nits.
+Mark each Rules or Correctness finding, from this step and step 2, **blocking** if it would make the code or skill do the wrong thing, otherwise **nit**. A bug that was there before the branch is never blocking: list it in one line as a possible new issue. Lean findings are their own group, neither blocking nor nits.
 
 ## 4. Report
 
@@ -79,7 +75,7 @@ Then give the blocking findings in two groups, **Rules** and **Correctness**, th
 - **Fix:** the smallest change that works, preferring one that deletes code;
 - **If we skip it:** what happens to users, callers or the next person to change it.
 
-Put all the nits in one line after them, such as "3 nits (wording in `rules.md` and the README), not worth changing", with no locations or fixes. Then, in a separate group, **To confirm by running**, list the guesses from step 3, each as `path:line` - what might happen - the run that settles it. Say which checks found nothing, and which couldn't run (the build, a shared file with no copy in Wrap). In **Rules** and **Correctness**, only claim what the diff, a file or a command shows.
+Put all the nits in one line after them, such as "3 nits (wording in `rules.md` and the README), not worth changing", with no locations or fixes. Then, in a separate group, **To confirm by running**, list the guesses from step 3, each as `path:line` - what might happen - the run that settles it. Name each `rules.md` section you checked, say which found nothing, and say which checks couldn't run (the build, a shared file with no copy in Wrap). In **Rules** and **Correctness**, only claim what the diff, a file or a command shows.
 
 End the findings with a verdict line: `Verdict: ready for /close-session.` or `Verdict: fix 1 and 3 first.` (the blocking ones), and `Lean: about -<N> lines possible.` when there are Lean findings.
 
