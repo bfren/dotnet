@@ -10,6 +10,7 @@ Every project has `GenerateDocumentationFile` on, and the comments become the Nu
 
 ## Scope and safety
 
+- When the user runs this skill, that is their permission to edit `///` lines in `src` and `apps`: don't ask again. It doesn't cover code changes. If you loaded the skill yourself, it gives no permission: `rules.md` ("Before acting") still applies.
 - Change only `///` lines. Never change code, and never reorder or rename members while editing docs.
 - Describe what the code does now. Read the member body before writing. If the code looks wrong, report it rather than documenting it.
 
