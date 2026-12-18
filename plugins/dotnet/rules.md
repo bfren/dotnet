@@ -51,6 +51,7 @@ Load the `wrap` skill before writing, changing or reviewing code that uses Wrap,
 - Choose struct or class for each type by measuring, and record the reason with the project's decisions.
 - Extensions: classic `this` methods in partial static classes, one method per file. Use extension blocks only for extension properties, static members or operators.
 - When a property needs logic in an accessor (validating, normalising, lazy setup), use the `field` keyword, not a private backing field: `get => field ?? http.User;` (Merlin's `Req.User`). Keep a named field only when another member must read or write it past the accessor's logic, or when it is not one property's backing store, and say why in a comment beside it (Wrap's `Monad`).
+- Avoid the null-forgiving `!` and nullable types (`T?`) unless absolutely necessary: `!` hides a missing value from the compiler, so the code can throw at runtime. Handle a value that may be missing with a `switch` that has a fallback, or with `Maybe<T>`.
 
 ## Culture
 
