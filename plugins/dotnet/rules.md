@@ -6,7 +6,6 @@ These rules hold in every bfren .NET repository. The repository's own `CLAUDE.md
 
 ```bash
 dotnet restore <solution>.slnx
-# -warnaserror fails on any warning, as CI does
 dotnet build <solution>.slnx --no-restore --configuration Debug -warnaserror
 # Microsoft.Testing.Platform (set in global.json) needs --solution
 dotnet test --solution <solution>.slnx --no-restore --no-build --configuration Debug
@@ -25,6 +24,8 @@ The build is the only style gate (`EnforceCodeStyleInBuild` is on), so CI calls 
 Only a few rules are warnings: IDE0005 (unnecessary `using`), IDE0055 (formatting), IDE0060 (unused parameter), IDE1006 (naming), the CA rules in the pinned analysis level, and the compiler, nullability and XML doc warnings. Every other style preference is a suggestion and never fails anything. Use `dotnet format style` to apply fixes, not as a check. Add a pragma only for a single real exception.
 
 ## Layout
+
+Keep C# lines to 120 characters (a tab is 4), comments included, unless splitting a URL, string or `cref` reads worse. Don't rewrap lines you aren't changing.
 
 Put a field, constant or property initialiser on its own line after the `=`, indented one level, just as `=>` bodies are:
 
@@ -63,7 +64,7 @@ Don't embed files in a `.resx` as `ResXFileRef` entries: C# Dev Kit on macOS emp
 
 ## XML doc comments
 
-The comments become the NuGet IntelliSense text, so they must be accurate. Use the `xml-docs` skill whenever you write or correct `///` comments. The repository's `CLAUDE.md` lists behaviour that is intended and must be documented, not reported.
+The comments become the NuGet IntelliSense text, so they must be accurate. Use the `xml-docs` skill whenever you write or correct `///` comments.
 
 ## Tests
 
