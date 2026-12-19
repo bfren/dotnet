@@ -105,7 +105,7 @@ The full list is in `docs/migration-v2.md`.
 
 ## Inside the library
 
-When changing Wrap itself, follow `docs/decisions.md` as well:
+When changing Wrap itself:
 
 - Use `switch` over the union, not `M.Match`/`R.Match`, which only back the public `Match` extensions.
 - In a sync `switch` on a `Result`, use `_ =>` with `GetFailure()`, not a `Failure f` arm, which slows the `Ok` path (see `R.Match`).

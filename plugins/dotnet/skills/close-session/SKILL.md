@@ -36,7 +36,7 @@ Reading the output:
 - **Branch:** if the checkout is on another branch, another session may be working in it: don't switch, and say so in the hand-over. "no upstream configured" under "not pushed" means the branch was never pushed.
 - **PR:** if it has merged, say that this skill is for before the merge, suggest `/sync-repo`, and stop. If there is no PR yet, say so and offer to open one; on a yes, open it as `rules.md` says ("Issues, branches and PRs") and carry on, otherwise skip step 3.
 - **Merge state:** `DIRTY` means the PR has conflicts, so it isn't ready to merge. `UNKNOWN` means GitHub hasn't worked it out yet: report that, and don't spend another turn checking again.
-- **Checks:** nothing listed means every check passed. "no checks reported" means the repository runs no CI on PRs (bfren/dotnet runs none): report that as no CI, not as a failure.
+- **Checks:** nothing listed means every check passed. "no checks reported" means the repository runs no CI on PRs: report that as no CI, not as a failure.
 - **Comments and threads:** each shows its first 150 characters. Read one in full only when that start shows it asks for something that has no answer below it.
 - **Issues:** "closes" is GitHub's list, which is empty for a PR into a branch other than the default (such as `v1`), so look for `Closes #<issue>` in the body too. The issue the branch is named for must have one: if it doesn't, see step 3. Check that the PR finishes each issue it closes, from what the conversation already shows of it; run `gh issue view <issue> --json body` only for one it doesn't. If the PR doesn't finish one, note what is left for steps 3 and 4. If it's unclear why something in the branch was done, say so rather than guessing a reason.
 
