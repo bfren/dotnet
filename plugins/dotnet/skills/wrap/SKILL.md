@@ -36,13 +36,13 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 |---|---|---|
 | `return user;` / `return R.Fail("…");` in a method returning `Result<User>` | `return R.Wrap(user);` / `return R.Fail<User>("…");` | `T` and `Failure` convert implicitly. `Result.Operators.cs` |
 | `R.Wrap(x)` / `R.Fail<T>(…)` where there is no target type (lambdas, `var`, `.AsTask()`) | a cast `(Result<T>)x` | Type inference needs the explicit form. `BindAsync_Tests1.cs` |
-| `R.True` / `R.False` / `R.Ok()` | `R.Wrap(true)`, `new Ok<bool>(true)` | Named; `R.Ok()` is "it worked" with no value (`docs/decisions.md`). `R.True.cs` |
+| `R.True` / `R.False` / `R.Ok()` | `R.Wrap(true)`, `new Ok<bool>(true)` | Named; `R.Ok()` is "it worked" with no value. `R.True.cs` |
 | `M.Wrap(nullable)` | `x is null ? M.None : x` | `M.Wrap` turns `null` into `None`. `docs/maybe-and-result.md` |
 | `M.None` (or `return M.None;`) | `new None()`, `default(Maybe<T>)` in normal code | Reads as intent. Use `default(Maybe<T>)` only when boxing to `object` (CLAUDE.md, IDE0004) |
 | `R.Try(() => int.Parse(s, F.DisplayCulture))` | `try { … } catch (Exception ex) { return R.Fail(ex); }` | Same result, sets `Kind` from the exception. `R.Try.cs` |
 | `M.Parse<int>(s)`, `M.ParseEnum<DayOfWeek>(s)` and the other `M.Parse…` | `int.TryParse(s, out var x) ? x : M.None`, `Enum.TryParse`, or the `M.ParseInt32` removed in 3.0 | Uses `F.DisplayCulture`, as they read what people type; pass `CultureInfo.InvariantCulture` as the second argument for text a machine wrote. `ParseEnum` is case-sensitive and gives `None` for a number that isn't a member. `docs/maybe-and-result.md` |
 | `list.FirstOrNone()`, `dict.GetValueOrNone(k)` | `FirstOrDefault()` then a null check | No sentinel values. `docs/chaining.md` |
-| `UserId.Wrap(42)` | `new UserId { Value = 42 }`, `42.WrapId<UserId>()` | Shortest, and uses `Wrap` like `M.Wrap`, `R.Wrap` and `Postcode.Wrap(…)` on any `Monad<TSelf, T>`. Keep `WrapId` for generic code that has only a number and an ID type parameter. `docs/decisions.md` |
+| `UserId.Wrap(42)` | `new UserId { Value = 42 }`, `42.WrapId<UserId>()` | Shortest, and uses `Wrap` like `M.Wrap`, `R.Wrap` and `Postcode.Wrap(…)` on any `Monad<TSelf, T>`. Keep `WrapId` for generic code that has only a number and an ID type parameter. |
 
 ## Chaining
 
@@ -88,7 +88,7 @@ A case pattern needs its full type argument: `Some(var x)`, `Ok(var x)` and `Som
 | `[Failure("User {UserId} was not found", Kind = nameof(FailureKind.NotFound))] public static partial Failure UserNotFound(int userId);` | hand-written `R.Fail(…).WithContext(…).WithKind(…)` repeated at call sites | Generator sets context to `Class.Method()`, ends the message with a full stop, stores an `Exception` parameter and makes it `Error`. Placeholders must match parameter names (`WRAP001`–`WRAP007`). `docs/maybe-and-result.md`, `tests/Tests.Generators` |
 | a built-in `FailureKind`: `Invalid` (bad input, a 400), `NotFound`, `Conflict`, `Unauthenticated`, `Forbidden`, `Unavailable`, `Timeout`, `Cancelled`, `Unexpected` | a made-up kind such as `"BadRequest"` | Middleware maps these. Only add your own as `new("MyApp.Name")`, prefixed. `FailureKind.cs` |
 | `.WithContext(…)`, `.WithKind(…)`, `.WithLevel(…)`, `.WithMessage(…)`, `.WithArgs(…)` | `Ctx`, `Kind`, `Lvl`, `Msg`, `Arg` | Renamed in 2.0. `docs/migration-v2.md` |
-| `logger.Log(failure)` / `logger.TryLog(failure)` on your own `ILogger` | `F.Log`, `R.Pass`, logging in `Audit`, or a hand-written `logger.Log(failure.Level.ToMsLevel(), …)` | `F.Log` was removed in 2.0, so there is nothing to set up globally. `Log` uses the failure's level, exception, template and arguments, in a scope named by its context; `TryLog` ignores anything the logger throws. `docs/decisions.md` |
+| `logger.Log(failure)` / `logger.TryLog(failure)` on your own `ILogger` | `F.Log`, `R.Pass`, logging in `Audit`, or a hand-written `logger.Log(failure.Level.ToMsLevel(), …)` | `Log` uses the failure's level, exception, template and arguments, in a scope named by its context; `TryLog` ignores anything the logger throws. |
 
 ## Monad<TSelf, T> wrapper types
 
@@ -105,7 +105,7 @@ The full list is in `docs/migration-v2.md`.
 
 ## Inside the library
 
-When changing Wrap itself, follow `docs/decisions.md` as well:
+When changing Wrap itself:
 
 - Use `switch` over the union, not `M.Match`/`R.Match`, which only back the public `Match` extensions.
 - In a sync `switch` on a `Result`, use `_ =>` with `GetFailure()`, not a `Failure f` arm, which slows the `Ok` path (see `R.Match`).

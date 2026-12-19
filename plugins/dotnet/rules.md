@@ -48,7 +48,7 @@ Load the `wrap` skill before writing, changing or reviewing code that uses Wrap,
 - Fewer allocations beat neater syntax. LINQ is fine off the hot path; on a hot path, measure, and use a loop if LINQ costs more.
 - Use `ImmutableArray<T>` or frozen collections for fixed data. Give an `ImmutableArray<T>` out as itself, not as `IEnumerable<T>` or `IReadOnlyList<T>`, which allocates.
 - A mutable builder is fine when it is locked before use (Merlin's `Router`).
-- Choose struct or class for each type by measuring, and record the reason with the project's decisions.
+- Choose struct or class for each type by measuring, and give the reason in a comment on the type.
 - Extensions: classic `this` methods in partial static classes, one method per file. Use extension blocks only for extension properties, static members or operators.
 - When a property needs logic in an accessor (validating, normalising, lazy setup), use the `field` keyword, not a private backing field: `get => field ?? http.User;` (Merlin's `Req.User`). Keep a named field only when another member must read or write it past the accessor's logic, or when it is not one property's backing store, and say why in a comment beside it (Wrap's `Monad`).
 - Avoid the null-forgiving `!` and nullable types (`T?`) unless absolutely necessary: `!` hides a missing value from the compiler, so the code can throw at runtime. Handle a value that may be missing with a `switch` that has a fallback, or with `Maybe<T>`.
@@ -94,10 +94,14 @@ Commit messages say what changed and why, start with an -ing verb, and end with 
 
 ## Recording why
 
-- **Why some code is the way it is:** a comment beside the code.
-- **What changed and why:** the PR body and commit messages, which stay in the history.
-- **Behaviour that is intended and Claude would otherwise report or "fix":** the repository's `CLAUDE.md`. Keep it to that.
-- **Decisions:** while open, a GitHub issue labelled `decision` (create the label if it is missing), holding the question, the options and the discussion. Once settled, the design doc gets one short entry - the outcome, a sentence of why, and the issue or PR link - and the issue closes. Add an entry only for a choice someone might otherwise reverse, and not if the user docs, XML docs, a test or a code comment already say it. Don't copy the discussion into the doc.
+Each fact has one home; link to it from elsewhere. A reason goes in the first of these that fits:
+
+1. **A test** that fails if the decision is undone, with the reason in a comment.
+2. **A comment beside the code**, project file or workflow: the reason in a line or two, then the issue number.
+3. **`CLAUDE.md`:** a rule to follow, or intended behaviour Claude would otherwise report or "fix".
+4. **The design doc**, only when there is no code to put it beside (something left out or removed, or a project-wide choice): the outcome, a sentence of why, and the issue or PR link.
+
+Discussion stays in an issue labelled `decision` (create the label if missing), closed with "Decided: X, because Y". The PR body and commits say what changed and why. A changelog entry is one or two sentences, then a link.
 
 Only the user adds rules to this file. An idea for one goes to the user in a line, not into a change.
 
