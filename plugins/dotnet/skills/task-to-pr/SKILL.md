@@ -61,10 +61,17 @@ Its prompt:
 > Review PR `<url>`. The code is checked out at `<repository path>`, on the PR's branch; work there. This is review round `<N>`. Change no code, and commit or push nothing. The user approved posting this review on the PR.
 > 1. Load the `dotnet:review` skill with the Skill tool and follow its steps 1 to 3 for PR `<n>`, then post the findings as below instead of its step 4. Do not offer fixes. In every review body, even with no findings, name the `rules.md` sections you checked and say which of the skill's checks ran, were skipped or failed, and why.
 > 2. These decisions are already made. Do not report them again unless you have a new concrete case: `<decisions list, or "none">`.
-> 3. Post all blocking and Lean findings as ONE GitHub review with event `COMMENT`: write the JSON `{"event":"COMMENT","body":"...","comments":[{"path":"...","line":N,"side":"RIGHT","body":"..."}]}` to a file in your scratchpad and run `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`. One inline comment per finding, on the line it is about (`start_line` plus `line` for a range). Every comment body starts with `**dotnet:review (round <N>): <Rules|Correctness|Lean> <number>**`, then gives the four parts of the finding (problem, rule or reason, fix, if we skip it). Start the review body with `dotnet:review (round <N>)`, then `What this change does:`, and end it with the verdict line. Put the nits in one line in the review body, and the "To confirm by running" items there too, each with the run that settles it.
+> 3. Put all blocking and Lean findings in ONE GitHub review with event `COMMENT`, as the JSON `{"event":"COMMENT","body":"...","comments":[{"path":"...","line":N,"side":"RIGHT","body":"..."}]}`. One inline comment per finding, on the line it is about (`start_line` plus `line` for a range). Every comment body starts with `**dotnet:review (round <N>): <Rules|Correctness|Lean> <number>**`, then gives the four parts of the finding (problem, rule or reason, fix, if we skip it). The first line of the review body is `dotnet:review (round <N>)`. The second is `Automated review by a Claude agent, posted from the user's account. PR #<n>, commit <short sha>.`, with the commit you reviewed. Then comes `What this change does:`, and the verdict line ends it. Put the nits in one line in the review body, and the "To confirm by running" items there too, each with the run that settles it.
 > 4. GitHub rejects the whole review if one comment sits on a line that is not part of the PR diff. Check each line against `gh pr diff <n>`. A finding outside the diff goes on the nearest changed line it belongs to, or into the review body.
-> 5. No blocking or Lean findings: post a review whose body is `dotnet:review (round <N>): no findings.`, plus the checks from point 1 and any nits, possible new issues and runs to confirm.
-> 6. Answer with the number of findings in each group and the review URL.
+> 5. No blocking or Lean findings: post a review whose first line is `dotnet:review (round <N>): no findings.`, with the same second line, then the checks from point 1 and any nits, possible new issues and runs to confirm.
+> 6. Post the review with three separate commands, never joined into one:
+>    - write the JSON to `review-pr<n>-round<N>.json` in your scratchpad;
+>    - read the file back, and check that its first two lines name round `<N>`, PR `<n>` and the PR's head commit (`gh pr view <n> --json headRefOid`). If not, don't post it: put it right and check again;
+>    - run `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`.
+> 7. If permission for any of these commands is refused, stop: don't try again or post it another way. Answer with the exact refusal and the whole review, with the path and line of each comment. Give the review you wrote, never one read from a file: other agents share the scratchpad, so a file there may hold another PR's review.
+> 8. Otherwise, answer with the number of findings in each group and the review URL.
+
+If posting was refused, stop the loop. Give the user the exact refusal and the findings, and post the review only if they ask.
 
 ### 4b. Collect everything open
 
