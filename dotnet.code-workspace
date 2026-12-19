@@ -28,5 +28,9 @@
 			"path": "../mileage"
 		}
 	],
-	"settings": {}
+	"settings": {
+		"[csharp]": {
+			"editor.rulers": [120]
+		}
+	}
 }
