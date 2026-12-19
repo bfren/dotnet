@@ -42,11 +42,12 @@ Reading the output:
 
 ## 2. Record major decisions
 
-Only major decisions: a choice someone is likely to undo without knowing why, or an approach that was tried and dropped for a reason worth keeping. Leave out the small ones. For each, use its home from `rules.md` - "Recording why":
+Only major decisions: a choice someone is likely to undo without knowing why, or an approach that was tried and dropped for a reason worth keeping. Leave out the small ones. For each, check the branch gives the reason in the first home that fits from `rules.md` - "Recording why", and if not, add it there on the branch:
 
-- **About specific code**: check the code has a comment saying what and why. If not, add it on the branch.
-- **Intended behaviour Claude would otherwise report or "fix"**: a line in the repository's `CLAUDE.md`, on the branch.
-- **Settles a decision**: check the branch gives the design doc a short entry with the outcome, a sentence of why and the issue or PR link. If not, add it on the branch, unless the user docs, XML docs, a test or a code comment already say it.
+- **About specific code, a project file or a workflow**: a comment on the test that fails if the decision is undone, or else beside the code.
+- **A rule for this repository, or intended behaviour Claude would otherwise report or "fix"**: a line in its `CLAUDE.md`.
+- **No code to put it beside** (something left out or removed, or a project-wide choice): a short design doc entry with the outcome, a sentence of why and the issue or PR link.
+- **Settles a `decision` issue**: also check the issue has its "Decided: X, because Y" comment. If not, write it and ask "shall I post this on #<issue>?".
 - **A rule that might hold in every .NET repository**: don't write it anywhere. List it in the hand-over in one line; only the user adds rules.
 
 Don't commit these changes: list them in step 4 and let the user decide. Code in `src` and `apps` is the user's to commit (`rules.md` - "Before acting").

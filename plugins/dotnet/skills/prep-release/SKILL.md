@@ -91,6 +91,7 @@ Every repository keeps a `CHANGELOG.md` in [Keep a Changelog](https://keepachang
 
 * `## [Unreleased]` becomes `## [X.Y.Z] - <today>` (`date +%F`), with an empty `## [Unreleased]` above it.
 * The entry covers every user-facing change from step 3. Add what's missing, and fix entries the diff contradicts. Breaking entries start with `**Breaking:**`. Follow the changelog's own style, e.g. ending each entry with `(#<issue>)` as Wrap does but Rnd doesn't. A new changelog ends entries with `(#<issue>)`. Cite the issue a PR closes: its `closingIssuesReferences` from step 3, or else the `Closes #<issue>` in its body (GitHub only fills `closingIssuesReferences` for a PR into `main`, or one linked by hand), or else the PR itself.
+* Each entry is one or two sentences, then any link (`rules.md` - "Recording why"), as step 6 copies it word for word into the release notes. Shorten a longer one, first checking that any detail you cut is in the migration guide, the docs or the XML docs.
 * The links at the bottom are `[Unreleased]: https://github.com/<owner>/<name>/compare/vX.Y.Z...HEAD` and `[X.Y.Z]: https://github.com/<owner>/<name>/compare/vPREVIOUS...vX.Y.Z`.
 * For a prerelease, follow what the changelog already does. Wrap folds its prereleases into the stable entry: then leave `## [Unreleased]` and its link as they are, and only add or fix entries. With no precedent, give it its own entry.
 
