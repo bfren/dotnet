@@ -44,7 +44,7 @@ Work in the current checkout, following `rules.md` ("Issues, branches and PRs"),
 
 - Implement the task, following `rules.md`: a bug fix starts with a failing test, a feature gets its tests, `///` comments through the `xml-docs` skill, Wrap code through the `wrap` skill.
 - Build with `-warnaserror` and run the tests as `rules.md` says ("Building and testing"). Gate on the exit codes, and fix everything they report.
-- Commit in the batches the `commit` skill describes (code, then tests, then docs), each message in the `rules.md` form ending with ` - #<issue>`, staging files by name. Then push with `git push -u origin HEAD`.
+- Commit in the batches the `commit` skill describes (code, then tests, then docs), each message in the `rules.md` form ending with ` - #<issue>`, staging files by name. Make every commit, here and in step 4, with `git commit --author='Claude <noreply@anthropic.com>'`: without it, git makes the user the author. Then push with `git push -u origin HEAD`.
 - Write the body to a file in the scratchpad and open the PR with `gh pr create --base main --head <branch> --title "<title>" --body-file <file>`. The body says what changed and why, how it was tested, has `Closes #<issue>`, and ends with the session's attribution line, if it has one.
 - Never leave `Closes #<issue>` out on your own judgement. If the PR won't finish the issue, say what is left and ask the user before opening it: keep `Closes` and move what is left to a new issue, or write `Part of #<issue>` instead.
 
@@ -71,9 +71,17 @@ Its prompt. Fill in the placeholders and add nothing else, unless the user set a
 >    - read the file back, and check that its first two lines name round `<N>`, PR `<n>` and the PR's head commit (`gh pr view <n> --json headRefOid`). If not, don't post it: put it right and check again;
 >    - run `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`.
 > 7. If permission for any of these commands is refused, stop: don't try again or post it another way. Answer with the exact refusal and the whole review, with the path and line of each comment. Give the review you wrote, never one read from a file: other agents share the scratchpad, so a file there may hold another PR's review.
-> 8. Otherwise, answer with the number of findings in each group, the review URL, and the verdict line.
+> 8. Otherwise, answer with the number of findings in each group, the review URL, the verdict line, and whether `/code-review` ran.
 
 If posting was refused, stop the loop. Give the user the exact refusal and the findings, and post the review only if they ask.
+
+Don't take the verdict on trust: review agents have skipped `/code-review` on code PRs and still said "ready" (bfren/dotnet#112). After each round, run this yourself:
+
+```bash
+gh pr diff <n> --name-only --exclude '*.md'
+```
+
+If it lists any file and the agent didn't run `/code-review`, the round isn't finished, whatever its verdict or reason, unless the user ruled `/code-review` out. Run `/code-review medium <branch>` yourself and wait for its result. Check its findings as `dotnet:review` step 3 says, and post the result on the PR with `gh pr comment <n> --body-file <file>`, saying that it replaces the round's verdict. Any blocking finding is an open item for 4c.
 
 ### 4b. Collect everything open
 
@@ -127,7 +135,7 @@ Then, in this order:
 
 ### 4d. Again or done
 
-- Done when the last round's verdict is `ready for /close-session`, with no Lean findings, AND the only unresolved threads are people's threads you answered and left open.
+- Done when the last round left no blocking or Lean findings, counting any `/code-review` you ran yourself in 4a, AND the only unresolved threads are people's threads you answered and left open.
 - Otherwise add 1 to the round counter and go back to 4a.
 - After round 3 with something still open, stop: tell the user what is left and ask whether to run more rounds. Three rounds, because the first finds most real problems and the second checks the fixes; later rounds mostly find new trims.
 

@@ -52,9 +52,22 @@ If the branch changes C# and the checkout is on it, build and test as `rules.md`
 
 ## 3. Check correctness
 
-If every changed file is Markdown, such as skills or `rules.md`, skip `/code-review`: read the diff yourself for blocking problems, anything that would make a skill or rule do the wrong thing. Every `/code-review` run over prose finds wording to tighten, so its findings on text are nits and running it again after each fix never ends.
+Run the command for what you are reviewing. It lists the changed files that aren't Markdown:
 
-Otherwise, always run `/code-review` for correctness bugs. A small diff is no reason to skip it, and reading the diff yourself doesn't replace it. Each run is one extra agent, not a fan-out, and running this skill approves it. It runs in the background: wait for its result before you go on to step 4 or post anything. On the branch, give it the branch as the target (`/code-review medium <branch>`), and if there are uncommitted changes, also run it with no target (`/code-review medium`), which reviews the uncommitted diff. On another branch, give it the PR (`/code-review medium <pr>`). Use another level only if the user gave one: with none, it reuses the last one they typed. Never pass `--comment` or `--fix`: this skill fixes nothing unasked. Drop any finding that repeats a rules finding from step 2.
+```bash
+# the checkout is on the branch: committed, uncommitted and new files
+git diff --name-only --merge-base origin/<base> -- ':!*.md' && git ls-files --others --exclude-standard -- ':!*.md'
+# the same, when this session already finished a review of the branch: only what changed since
+git diff --name-only <its commit> -- ':!*.md' && git ls-files --others --exclude-standard -- ':!*.md'
+# the checkout is on another branch
+gh pr diff <pr> --name-only --exclude '*.md'
+```
+
+The output decides whether `/code-review` runs, not your judgement. A script, YAML or config file counts the same as C#: "no C# changed" is not a reason to skip it. If the command fails, fix it; a failure is not an empty list.
+
+**If it lists nothing**, every changed file is Markdown, such as skills or `rules.md`, so skip `/code-review`: read the diff yourself for blocking problems, anything that would make a skill or rule do the wrong thing. Every `/code-review` run over prose finds wording to tighten, so its findings on text are nits and running it again after each fix never ends.
+
+**If it lists any file**, always run `/code-review` for correctness bugs. A small diff is no reason to skip it, and reading the diff yourself doesn't replace it. Each run is one extra agent, not a fan-out, and running this skill approves it. It runs in the background: wait for its result before you go on to step 4 or post anything. On the branch, give it the branch as the target (`/code-review medium <branch>`), and if there are uncommitted changes, also run it with no target (`/code-review medium`), which reviews the uncommitted diff. On another branch, give it the PR (`/code-review medium <pr>`). Use another level only if the user gave one: with none, it reuses the last one they typed. Never pass `--comment` or `--fix`: this skill fixes nothing unasked. Drop any finding that repeats a rules finding from step 2.
 
 Check each of the rest yourself before sorting it: open the cited lines and any file the finding says is or isn't involved, and confirm the problem, its cause and the fix, not only the symptom. Where the files say otherwise, correct the cause, the fix or the severity, or drop the finding if the files show it is wrong. Every finding, from step 2 too, needs a concrete case: this input or situation leads to this wrong result, or this line breaks this rule. With no case there is no finding, so leave out vague worries and "consider ...". Then sort each item:
 
@@ -74,7 +87,7 @@ Then give the blocking findings in two groups, **Rules** and **Correctness**, th
 - **Fix:** the smallest change that works, preferring one that deletes code;
 - **If we skip it:** what happens to users, callers or the next person to change it.
 
-Put all the nits in one line after them, such as "3 nits (wording in `rules.md` and the README), not worth changing", with no locations or fixes. Then, in a separate group, **To confirm by running**, list the guesses from step 3, each as `path:line` - what might happen - the run that settles it. Name each `rules.md` section you checked, say which found nothing, and say which checks couldn't run (the build, a shared file with no copy in Wrap). In **Rules** and **Correctness**, only claim what the diff, a file or a command shows.
+Put all the nits in one line after them, such as "3 nits (wording in `rules.md` and the README), not worth changing", with no locations or fixes. Then, in a separate group, **To confirm by running**, list the guesses from step 3, each as `path:line` - what might happen - the run that settles it. Name each `rules.md` section you checked, say which found nothing, and say which checks couldn't run (the build, a shared file with no copy in Wrap). Say whether `/code-review` ran: its level and what it found, or the step 3 command and its empty output. In **Rules** and **Correctness**, only claim what the diff, a file or a command shows.
 
 End the findings with a verdict line: `Verdict: ready for /close-session.` or `Verdict: fix 1 and 3 first.` (the blocking ones), and `Lean: about -<N> lines possible.` when there are Lean findings. If `/code-review` didn't run and step 3 doesn't allow skipping it, the review isn't finished: the verdict is `Verdict: incomplete, /code-review did not run.`, followed by any blocking findings to fix, and never ready. The one exception is when the user ruled it out.
 
