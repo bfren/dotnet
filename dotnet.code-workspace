@@ -26,11 +26,16 @@
 		{
 			"name": "Mileage",
 			"path": "../mileage"
+		},
+		{
+			"name": "Rivendell",
+			"path": "../rivendell"
 		}
 	],
 	"settings": {
 		"[csharp]": {
 			"editor.rulers": [120]
-		}
+		},
+		"dotnet.defaultSolution": "disable"
 	}
 }
