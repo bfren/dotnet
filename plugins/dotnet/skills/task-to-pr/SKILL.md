@@ -29,7 +29,7 @@ Everything else in `rules.md` still holds: never merge, tag or publish, never fo
 - **An issue number or URL:** `gh issue view <n> --comments`. An issue in another repository's tracker that you have no tool for: ask the user to paste it. Never guess what an issue says.
 - **Plain text, or no argument:** the task is that text plus what the conversation discussed. Find or create its issue as `rules.md` says ("Issues, branches and PRs").
 
-Restate the task in one or two sentences and give the plan in plain words. Say that it includes changing code in `src`, committing, pushing the branch, opening the PR, posting reviews, and replying to and resolving comments on GitHub. Wait for the user's go, then carry out the plan. Ask before widening its scope.
+Restate the task in one or two sentences and give the plan in plain words. Say that it includes changing code in `src`, committing, pushing the branch, opening the PR, posting reviews, and replying to and resolving comments on GitHub. Give the cost too: up to 3 review rounds, each one Sonnet review agent plus the `/code-review` agent it runs. Wait for the user's go, then carry out the plan. Ask before widening its scope.
 
 ## 2. Branch
 
@@ -56,7 +56,7 @@ Keep a round counter, starting at 1, and a list of **decisions**: findings you r
 
 Each round, start a NEW agent with the Agent tool: `subagent_type: "general-purpose"`, `model: "sonnet"`, never a fork, so it reviews with fresh eyes and runs on Sonnet, not Opus. Wait for its answer. If the Agent tool is not available, review the diff yourself and say in the report that the review was not independent.
 
-Its prompt:
+Its prompt, with the placeholders filled in and no limits of your own added on cost, agents or `/code-review`, unless the user set them for this task:
 
 > Review PR `<url>`. The code is checked out at `<repository path>`, on the PR's branch; work there. This is review round `<N>`. Change no code, and commit or push nothing. The user approved posting this review on the PR.
 > 1. Load the `dotnet:review` skill with the Skill tool and follow its steps 1 to 3 for PR `<n>`, then post the findings as below instead of its step 4. Do not offer fixes. In every review body, even with no findings, name the `rules.md` sections you checked and say which of the skill's checks ran, were skipped or failed, and why.
@@ -69,7 +69,7 @@ Its prompt:
 >    - read the file back, and check that its first two lines name round `<N>`, PR `<n>` and the PR's head commit (`gh pr view <n> --json headRefOid`). If not, don't post it: put it right and check again;
 >    - run `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`.
 > 7. If permission for any of these commands is refused, stop: don't try again or post it another way. Answer with the exact refusal and the whole review, with the path and line of each comment. Give the review you wrote, never one read from a file: other agents share the scratchpad, so a file there may hold another PR's review.
-> 8. Otherwise, answer with the number of findings in each group and the review URL.
+> 8. Otherwise, answer with the number of findings in each group, the review URL, and whether `/code-review` ran and at what level.
 
 If posting was refused, stop the loop. Give the user the exact refusal and the findings, and post the review only if they ask.
 
@@ -125,8 +125,8 @@ Then, in this order:
 
 ### 4d. Again or done
 
-- Done when the last round's review agent reported no blocking or Lean findings AND the only unresolved threads are people's threads you answered and left open.
-- Otherwise add 1 to the round counter and go back to 4a.
+- Done when the last round's review agent reported no blocking or Lean findings AND it ran `/code-review` (or every changed file is Markdown, or the user ruled it out) AND the only unresolved threads are people's threads you answered and left open.
+- Otherwise add 1 to the round counter and go back to 4a. If the round skipped `/code-review`, tell the next agent so, and that it must run it.
 - After round 3 with something still open, stop: tell the user what is left and ask whether to run more rounds. Three rounds, because the first finds most real problems and the second checks the fixes; later rounds mostly find new trims.
 
 Before reporting, check the PR body still matches every commit on the branch (`git log --oneline origin/main..`) and correct it with `gh pr edit <pr> --body-file <file>` if not. Check its `Closes #<issue>` line too: if it says `Part of #<issue>` and the work has grown since, ask the user again (step 3).
