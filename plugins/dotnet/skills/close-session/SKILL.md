@@ -42,7 +42,7 @@ Reading the output:
 
 ## 2. Record major decisions
 
-Only major decisions: a choice someone is likely to undo without knowing why, or an approach that was tried and dropped for a reason worth keeping. Leave out the small ones. For each, check the branch gives the reason in the first home that fits from `rules.md` - "Recording why", and if not, add it there on the branch:
+Only major decisions: a choice someone is likely to undo without knowing why, or an approach that was tried and dropped for a reason worth keeping. Leave out the small ones. Check the files, not your memory of them. The one-call limit is for step 1: a missing reason is worth the extra turn. For each, check the branch gives the reason in the first home that fits from `rules.md` - "Recording why", and if not, add it there on the branch:
 
 - **About specific code, a project file or a workflow**: a comment on the test that fails if the decision is undone, or else beside the code.
 - **A rule for this repository, or intended behaviour Claude would otherwise report or "fix"**: a line in its `CLAUDE.md`.
