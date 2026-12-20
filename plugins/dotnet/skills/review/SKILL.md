@@ -52,6 +52,8 @@ If the branch changes C# and the checkout is on it, build and test as `rules.md`
 
 ## 3. Check correctness
 
+**If your prompt gives the result of `/code-review` for this commit**, as `task-to-pr` does, don't run it again: check its findings as set out below. If the result is that it wasn't needed or was ruled out, read the diff yourself for blocking problems instead. With no result given, decide whether it runs:
+
 Run the command for what you are reviewing. It lists the changed files that aren't Markdown:
 
 ```bash
