@@ -76,8 +76,8 @@ Then give the blocking findings in two groups, **Rules** and **Correctness**, th
 
 Put all the nits in one line after them, such as "3 nits (wording in `rules.md` and the README), not worth changing", with no locations or fixes. Then, in a separate group, **To confirm by running**, list the guesses from step 3, each as `path:line` - what might happen - the run that settles it. Name each `rules.md` section you checked, say which found nothing, and say which checks couldn't run (the build, a shared file with no copy in Wrap). In **Rules** and **Correctness**, only claim what the diff, a file or a command shows.
 
-End the findings with a verdict line: `Verdict: ready for /close-session.` or `Verdict: fix 1 and 3 first.` (the blocking ones), and `Lean: about -<N> lines possible.` when there are Lean findings.
+End the findings with a verdict line: `Verdict: ready for /close-session.` or `Verdict: fix 1 and 3 first.` (the blocking ones), and `Lean: about -<N> lines possible.` when there are Lean findings. If `/code-review` didn't run and step 3 doesn't allow skipping it, the review isn't finished: the verdict is `Verdict: incomplete, /code-review did not run.`, followed by any blocking findings to fix, and never ready. The one exception is when the user ruled it out.
 
 Then offer to fix the blocking findings, and the Lean ones the user picks. Tests and benchmarks Claude can fix on a yes. Code in `src` and `apps` is the user's: for each finding there, show the current code and its replacement for the user to make, unless they say Claude may change it. Don't offer to fix nits: they get their one line, and a later review doesn't raise them again. Don't offer fixes for the **To confirm by running** group: list its runs. A run of a changed skill tests the copy in the installed plugin, not the branch's, so say that it needs the branch's copy loaded (`claude --plugin-dir`).
 
-With no blocking findings, the verdict says the next step is `/close-session` before merging.
+With no blocking findings and a finished review, the verdict says the next step is `/close-session` before merging.
