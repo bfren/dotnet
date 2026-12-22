@@ -54,15 +54,20 @@ jobs:
         IMAGES: ${{ inputs.images }}
         PLATFORMS: ${{ inputs.platforms }}
         RELEASE: ${{ github.event.release.tag_name }} # empty in a dry run
+        ACTION: ${{ github.event.action }}
       run: |
+        # otherwise a caller without 'types: [published]' would replace released images when a release is edited
+        [ -z "$RELEASE" ] || [ "$ACTION" = published ] \
+          || { echo "::error::Only a published release can publish images, not '$ACTION'." ; exit 1 ; }
         version=$(tr -d '[:space:]' < Version)
         [ -n "$version" ] || { echo "::error::The Version file is empty." ; exit 1 ; }
         # otherwise a release that forgot to change Version would overwrite the last version's images
         [ -z "$RELEASE" ] || [ "$RELEASE" = "v$version" ] \
           || { echo "::error::The release is $RELEASE, but the Version file says $version." ; exit 1 ; }
-        # names must be different, because they name the digest artifacts
-        jq -e 'if length > 0 and all(.[]; .name and .dockerfile) and (map(.name) | unique | length) == length
-          then . else error("each image needs a dockerfile and its own name") end' <<< "$IMAGES"
+        # names must be different, because they name the digest artifacts, and valid, which a dry run would not notice
+        jq -e 'if length > 0 and all(.[]; .dockerfile and (.name | type == "string" and test("^[a-z0-9]+([._-][a-z0-9]+)*$")))
+            and (map(.name) | unique | length) == length
+          then . else error("each image needs a dockerfile and its own lower-case name, without bfren/") end' <<< "$IMAGES"
         # one item per line into a JSON list, ignoring blank lines
         platforms=$(jq -Rnce '[inputs | gsub("\\s"; "") | select(. != "")]
           | if length > 0 and . - ["linux/amd64", "linux/arm64"] == []
@@ -139,7 +144,7 @@ jobs:
         name: digests-${{ matrix.image.name }}--${{ strategy.job-index }}
         path: digests/*
         if-no-files-found: error
-        retention-days: 1
+        retention-days: 7 # how long a failed merge job can be re-run
 
   merge:
     # runs only if every image built on every platform, so a release is never published with some missing
