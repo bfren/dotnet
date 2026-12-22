@@ -61,7 +61,7 @@ Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pu
 ### Publishing Docker images
 
 `docker.yml` works like bfren/docker's `build.yml`: each platform is built on its own native runner and pushed to Quay.io by digest, then joined into one image and copied to Docker Hub.
-Nothing is tagged unless every image built on every platform. If only the copy to Docker Hub fails, re-run the failed job.
+Nothing is tagged unless every image built on every platform. If only the copy to Docker Hub fails, re-run the failed job within 7 days.
 
 * `dotnet-version`: passed to every Dockerfile as the `DOTNET_VERSION` build argument, so declare `ARG DOTNET_VERSION` and use it in `FROM`. Quote it, or YAML reads `11.0` as a number and drops the `.0`.
 * `images`: a JSON list. Each image has a `name` (published as `quay.io/bfren/<name>` and `bfren/<name>`), a `dockerfile` and, for one stage of it, a `target`. The build context is the repository root.
