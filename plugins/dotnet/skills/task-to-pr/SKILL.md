@@ -71,7 +71,7 @@ Then start a NEW agent with the Agent tool: `subagent_type: "general-purpose"`, 
 Its prompt. Fill in the placeholders and add nothing else, unless the user set a limit for this task:
 
 > Review PR `<url>`. The code is checked out at `<repository path>`, on the PR's branch; work there. This is review round `<N>`. Change no code, and commit or push nothing. The user approved posting this review on the PR.
-> 1. Load the `dotnet:review` skill with the Skill tool and follow all of it for PR `<n>`, except that its step 4 report is posted on the PR as below, and offers no fixes.
+> 1. Load the `dotnet:review` skill with the Skill tool and follow all of it for PR `<n>`, except that its step 4 report is posted on the PR as below, and offers no fixes. Read the issue the PR closes or is part of, with its comments. Behaviour it asks for is not a finding.
 > 2. `/code-review` has already been dealt with for commit `<short sha>`. Its result, word for word: `<result>`. Use it in step 3 and don't run `/code-review` again. If no result is given here, or the PR's head is another commit, the verdict is `incomplete`.
 > 3. These decisions are already made. Do not report them again unless you have a new concrete case: `<decisions list, or "none">`.
 > 4. Post the report as ONE GitHub review with event `COMMENT`, as the JSON `{"event":"COMMENT","body":"...","comments":[{"path":"...","line":N,"side":"RIGHT","body":"..."}]}`. Each blocking or Lean finding is one inline comment, on the line it is about (`start_line` plus `line` for a range). It starts with `**dotnet:review (round <N>): <Rules|Correctness|Lean> <number>**`, then gives the finding as step 4 sets it out. The rest of the report goes in the review body. The body's first line is `dotnet:review (round <N>)`. The second is `Automated review by a Claude agent, posted from the user's account. PR #<n>, commit <short sha>.`, with the commit you reviewed. The verdict line ends it.
@@ -105,18 +105,20 @@ query($owner:String!,$repo:String!,$pr:Int!){repository(owner:$owner,name:$repo)
 
 ### 4c. Judge, fix, answer, resolve
 
-For each open item decide one of:
+Before judging a finding, check it against the spec: the issue and the plan the user approved. If fixing it would add to, change or contradict the spec, don't fix or reject it. Ask the user, and keep working on the rest. Their answer makes it a real issue or intended. Until then, leave its thread open and don't start another round (bfren/dotnet#116).
+
+For each other open item decide one of:
 
 - **Real issue:** fix it, whether Rules, Correctness or Lean. Nits are not fixed.
 - **False positive:** the reviewer is wrong. Prove it with a concrete case from the code.
-- **Intended:** a decision the reviewer did not know about (from the issue, the conversation, `CLAUDE.md`, the design doc or earlier PRs).
+- **Intended:** a decision the reviewer did not know about (from the conversation, `CLAUDE.md`, the design doc or earlier PRs), or the user's answer to a clash with the spec.
 
 Don't accept a finding just because it was written down, and don't reject one just because it is extra work. A "To confirm by running" item: run what settles it, then treat it as a real issue or a false positive. If you can't tell whether something was intended, ask the user that one question and keep working on the rest.
 
 Then, in this order:
 
 1. Build and test as in step 3, commit (` - #<issue>`, saying the change answers the review, as the `commit` skill does), push. Normal commits, never a force-push, so comments stay on their lines.
-2. Answer EVERY item on GitHub, in plain English:
+2. Answer EVERY item on GitHub, except those waiting for the user's answer, in plain English:
    - fixed: `Fixed in <short sha>: <what changed>.`
    - false positive or intended: the reason in one or two sentences.
 
