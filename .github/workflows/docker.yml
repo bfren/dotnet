@@ -42,23 +42,24 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       platforms: ${{ steps.read.outputs.platforms }}
-      tags: ${{ steps.read.outputs.tags }}
+      version: ${{ steps.read.outputs.version }}
     steps:
     -
       name: Checkout Code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     -
-      name: Read Platforms and Tags, and Check Images
+      name: Read Version and Platforms, and Check Images
       id: read
       env:
         IMAGES: ${{ inputs.images }}
         PLATFORMS: ${{ inputs.platforms }}
-        GH_TOKEN: ${{ github.token }}
         RELEASE: ${{ github.event.release.tag_name }} # empty in a dry run
-        PRERELEASE: ${{ github.event.release.prerelease }}
       run: |
         version=$(tr -d '[:space:]' < Version)
         [ -n "$version" ] || { echo "::error::The Version file is empty." ; exit 1 ; }
+        # otherwise a release that forgot to change Version would overwrite the last version's images
+        [ -z "$RELEASE" ] || [ "$RELEASE" = "v$version" ] \
+          || { echo "::error::The release is $RELEASE, but the Version file says $version." ; exit 1 ; }
         # names must be different, because they name the digest artifacts
         jq -e 'if length > 0 and all(.[]; .name and .dockerfile) and (map(.name) | unique | length) == length
           then . else error("each image needs a dockerfile and its own name") end' <<< "$IMAGES"
@@ -66,15 +67,9 @@ jobs:
         platforms=$(jq -Rnce '[inputs | gsub("\\s"; "") | select(. != "")]
           | if length > 0 and . - ["linux/amd64", "linux/arm64"] == []
           then . else error("platforms can only be linux/amd64 and linux/arm64") end' <<< "$PLATFORMS")
-        # only the release GitHub marks as latest moves 'latest', not a prerelease or a fix to an older major version
-        tags=$version
-        if [ -n "$RELEASE" ] && [ "$PRERELEASE" != true ] ; then
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
-          [ "$latest" != "$RELEASE" ] || tags="latest $version"
-        fi
         {
           echo "platforms=$platforms"
-          echo "tags=$tags"
+          echo "version=$version"
         } | tee -a "$GITHUB_OUTPUT"
       shell: bash
     # both logins are checked before building, so a missing or expired token fails in seconds, in a dry run too
@@ -158,7 +153,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       IMAGE: bfren/${{ matrix.image.name }}
-      TAGS: ${{ needs.prepare.outputs.tags }}
     steps:
     -
       name: Download digests
@@ -177,6 +171,23 @@ jobs:
         registry: quay.io
         username: ${{ secrets.QUAY_USERNAME || github.repository_owner }}
         password: ${{ secrets.QUAY_TOKEN }}
+    -
+      name: Read tags
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE: ${{ github.event.release.tag_name }}
+        PRERELEASE: ${{ github.event.release.prerelease }}
+        VERSION: ${{ needs.prepare.outputs.version }}
+      run: |
+        # only the release GitHub marks as latest moves 'latest', not a prerelease or a fix to an older major version -
+        # checked here and not in prepare, so re-running an old release's failed job cannot move it back
+        tags=$VERSION
+        if [ "$PRERELEASE" != true ] ; then
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [ "$latest" != "$RELEASE" ] || tags="latest $VERSION"
+        fi
+        echo "TAGS=$tags" | tee -a "$GITHUB_ENV"
+      shell: bash
     -
       name: Create multi-platform image on Quay.io
       run: |
