@@ -4,8 +4,11 @@ name: Docker
 #
 #   Follows bfren/docker's build.yml. Each image is built for each platform on a native runner, never under QEMU, which
 #   Native AOT cannot use. Each build is pushed by digest to Quay.io, then one job per image joins the platforms into a
-#   multi-platform image, tagged 'latest' and with the version, and copies it to Docker Hub. Only that job pushes to
-#   Docker Hub, which keeps the number of requests to it low (it limits how many it accepts).
+#   multi-platform image, tags it and copies it to Docker Hub. Only that job pushes to Docker Hub, which keeps the
+#   number of requests to it low (it limits how many it accepts).
+#
+#   Only the calling workflow's 'release' event publishes. Any other run is a dry run, which builds every image and checks
+#   the registry logins without pushing, so a manual run can never overwrite a released image.
 #
 #   It only builds Dockerfiles, so each app compiles .NET inside its own. See README.md for how to call it.
 
@@ -30,10 +33,6 @@ on:
         default: |
           linux/amd64
           linux/arm64
-      dry-run:
-        description: Build the images and check the registry logins without pushing
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -42,33 +41,40 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.read.outputs.version }}
-      images: ${{ steps.read.outputs.images }}
       platforms: ${{ steps.read.outputs.platforms }}
+      tags: ${{ steps.read.outputs.tags }}
     steps:
     -
       name: Checkout Code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     -
-      name: Read Version, Images and Platforms
+      name: Read Platforms and Tags, and Check Images
       id: read
       env:
         IMAGES: ${{ inputs.images }}
         PLATFORMS: ${{ inputs.platforms }}
+        GH_TOKEN: ${{ github.token }}
+        RELEASE: ${{ github.event.release.tag_name }} # empty in a dry run
+        PRERELEASE: ${{ github.event.release.prerelease }}
       run: |
         version=$(tr -d '[:space:]' < Version)
         [ -n "$version" ] || { echo "::error::The Version file is empty." ; exit 1 ; }
         # names must be different, because they name the digest artifacts
-        images=$(jq -ce 'if length > 0 and all(.[]; .name and .dockerfile) and (map(.name) | unique | length) == length
-          then . else error("each image needs a dockerfile and its own name") end' <<< "$IMAGES")
+        jq -e 'if length > 0 and all(.[]; .name and .dockerfile) and (map(.name) | unique | length) == length
+          then . else error("each image needs a dockerfile and its own name") end' <<< "$IMAGES"
         # one item per line into a JSON list, ignoring blank lines
         platforms=$(jq -Rnce '[inputs | gsub("\\s"; "") | select(. != "")]
           | if length > 0 and . - ["linux/amd64", "linux/arm64"] == []
           then . else error("platforms can only be linux/amd64 and linux/arm64") end' <<< "$PLATFORMS")
+        # only the release GitHub marks as latest moves 'latest', not a prerelease or a fix to an older major version
+        tags=$version
+        if [ -n "$RELEASE" ] && [ "$PRERELEASE" != true ] ; then
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [ "$latest" != "$RELEASE" ] || tags="latest $version"
+        fi
         {
-          echo "version=$version"
-          echo "images=$images"
           echo "platforms=$platforms"
+          echo "tags=$tags"
         } | tee -a "$GITHUB_OUTPUT"
       shell: bash
     # both logins are checked before building, so a missing or expired token fails in seconds, in a dry run too
@@ -92,7 +98,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ${{ fromJSON(needs.prepare.outputs.images) }}
+        # from the input, not an output of prepare: GitHub drops an output that contains a secret's value, e.g. a username
+        image: ${{ fromJSON(inputs.images) }}
         platform: ${{ fromJSON(needs.prepare.outputs.platforms) }}
     runs-on: ${{ matrix.platform == 'linux/arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     steps:
@@ -104,7 +111,7 @@ jobs:
       uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
     -
       name: Login to Quay.io Container Registry
-      if: ${{ !inputs.dry-run }}
+      if: github.event_name == 'release'
       uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
       with:
         registry: quay.io
@@ -121,16 +128,16 @@ jobs:
         build-args: DOTNET_VERSION=${{ inputs.dotnet-version }}
         platforms: ${{ matrix.platform }}
         # Quay.io only - the merge job copies the finished image to Docker Hub
-        outputs: ${{ inputs.dry-run && 'type=cacheonly' || format('type=image,name=quay.io/bfren/{0},push-by-digest=true,name-canonical=true,push=true', matrix.image.name) }}
+        outputs: ${{ github.event_name == 'release' && format('type=image,name=quay.io/bfren/{0},push-by-digest=true,name-canonical=true,push=true', matrix.image.name) || 'type=cacheonly' }}
     -
       name: Save digest
-      if: ${{ !inputs.dry-run }}
+      if: github.event_name == 'release'
       env:
         DIGEST: ${{ steps.push.outputs.digest }}
       run: mkdir -p digests && touch "digests/${DIGEST#sha256:}"
     -
       name: Upload digest
-      if: ${{ !inputs.dry-run }}
+      if: github.event_name == 'release'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         # '--' before the index, so the merge job's pattern for image 'a' cannot match image 'a-b'
@@ -143,15 +150,15 @@ jobs:
     # runs only if every image built on every platform, so a release is never published with some missing
     name: merge (${{ matrix.image.name }})
     needs: [prepare, execute]
-    if: ${{ !inputs.dry-run }}
+    if: github.event_name == 'release'
     strategy:
       fail-fast: false
       matrix:
-        image: ${{ fromJSON(needs.prepare.outputs.images) }}
+        image: ${{ fromJSON(inputs.images) }}
     runs-on: ubuntu-latest
     env:
       IMAGE: bfren/${{ matrix.image.name }}
-      VERSION: ${{ needs.prepare.outputs.version }}
+      TAGS: ${{ needs.prepare.outputs.tags }}
     steps:
     -
       name: Download digests
@@ -175,7 +182,7 @@ jobs:
       run: |
         # join the platform digests into one image with every tag
         cd "$RUNNER_TEMP/digests"
-        docker buildx imagetools create -t "quay.io/$IMAGE:latest" -t "quay.io/$IMAGE:$VERSION" \
+        docker buildx imagetools create $(printf -- "-t quay.io/$IMAGE:%s " $TAGS) \
           $(printf "quay.io/$IMAGE@sha256:%s " *)
       shell: bash
     -
@@ -189,13 +196,13 @@ jobs:
       run: |
         # the same command with the platform images on Quay.io as the source, so both registries have the same digest
         cd "$RUNNER_TEMP/digests"
-        docker buildx imagetools create -t "$IMAGE:latest" -t "$IMAGE:$VERSION" \
+        docker buildx imagetools create $(printf -- "-t $IMAGE:%s " $TAGS) \
           $(printf "quay.io/$IMAGE@sha256:%s " *)
       shell: bash
 
   notify:
     needs: [prepare, execute, merge]
-    if: ${{ always() && !inputs.dry-run }} # always(): otherwise a failed job skips this one, and the failure is never sent
+    if: always() && github.event_name == 'release' # always(): otherwise a failed job skips this one, and the failure is never sent
     uses: bfren/dotnet/.github/workflows/notify.yml@main
     with:
       name: ${{ inputs.name }}
