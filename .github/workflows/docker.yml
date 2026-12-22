@@ -65,13 +65,17 @@ jobs:
         [ -z "$RELEASE" ] || [ "$RELEASE" = "v$version" ] \
           || { echo "::error::The release is $RELEASE, but the Version file says $version." ; exit 1 ; }
         # names must be different, because they name the digest artifacts, and valid, which a dry run would not notice
-        jq -e 'if length > 0 and all(.[]; .dockerfile and (.name | type == "string" and test("^[a-z0-9]+([._-][a-z0-9]+)*$")))
+        # a misspelt target would build the Dockerfile's last stage and publish it under the wrong name
+        jq -e 'if length > 0 and all(.[]; (.name | type == "string" and test("^[a-z0-9]+([._-][a-z0-9]+)*$"))
+              and all(.[]; type == "string" and . != "") and has("dockerfile")
+              and keys - ["name", "dockerfile", "target"] == [])
             and (map(.name) | unique | length) == length
-          then . else error("each image needs a dockerfile and its own lower-case name, without bfren/") end' <<< "$IMAGES"
+          then . else error("each image needs its own lower-case name, without bfren/, a dockerfile and only a target besides")
+          end' <<< "$IMAGES"
         # one item per line into a JSON list, ignoring blank lines
         platforms=$(jq -Rnce '[inputs | gsub("\\s"; "") | select(. != "")]
-          | if length > 0 and . - ["linux/amd64", "linux/arm64"] == []
-          then . else error("platforms can only be linux/amd64 and linux/arm64") end' <<< "$PLATFORMS")
+          | if length > 0 and . - ["linux/amd64", "linux/arm64"] == [] and (unique | length) == length
+          then . else error("platforms can only be linux/amd64 and linux/arm64, once each") end' <<< "$PLATFORMS")
         {
           echo "platforms=$platforms"
           echo "version=$version"
