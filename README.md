@@ -9,12 +9,13 @@ Reusable GitHub workflows - each repository keeps a small caller file with its o
 |---|---|---|
 | `test.yml` | `solution`*, `name`*, `configuration` (`Debug`), `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style (`--verify-no-changes`), build, test, then `notify.yml` ("Tests Passed" / "Test Failed", skipped when the run is cancelled) |
 | `prepare.yml` | `solution`*, `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style, build `Release`, pack `Pack.csproj`, upload the `nupkgs` artifact |
+| `docker.yml` | `name`*, `dotnet-version`*, `images`*, `platforms` (`linux/amd64`, `linux/arm64`), `dry-run` (`false`) | builds each image on native runners, publishes it to Quay.io and Docker Hub as `latest` and the version, then `notify.yml` (skipped in a dry run) |
 | `notify.yml` | `name`*, `results`* (pass `${{ toJSON(needs.*.result) }}`), `success-message` (`<name> publish succeeded`), `failure-message` (`<name> publish failed`) | sends the failure message if any job failed or was cancelled, otherwise the success message |
 | `workflow-cleanup.yml` | `days` (`60`) | deletes old workflow runs |
 
 \* required. `name` is used for the notification username, e.g. `Wrap (GitHub)`.
 
-`test.yml` and `prepare.yml` read a `Version` file from the repository root, so the repository needs one; `prepare.yml` also packs `Pack.csproj` with that version.
+`test.yml`, `prepare.yml` and `docker.yml` read a `Version` file from the repository root, so the repository needs one; `prepare.yml` also packs `Pack.csproj` with that version.
 
 * `dotnet-versions`: the SDKs to install, one per line. Install only the ones the repository targets, which makes the job quicker.
 * `submodules`: `false`, `true` or `recursive`, passed to `actions/checkout`.
@@ -55,6 +56,53 @@ Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pu
         packages-dir: ${{ env.PACKAGES_DIR }}
         nuget-user: ${{ secrets.NUGET_USER }}
         dry-run: ${{ inputs.dry_run }} # empty on release, so this pushes
+```
+
+### Publishing Docker images
+
+`docker.yml` works like bfren/docker's `build.yml`: each platform is built on its own native runner and pushed to Quay.io by digest, then joined into one image and copied to Docker Hub.
+Nothing is tagged unless every image built on every platform. If only the copy to Docker Hub fails, re-run the failed job.
+
+* `dotnet-version`: passed to every Dockerfile as the `DOTNET_VERSION` build argument, so declare `ARG DOTNET_VERSION` and use it in `FROM`. Quote it, or YAML reads `11.0` as a number and drops the `.0`.
+* `images`: a JSON list. Each image has a `name` (published as `quay.io/bfren/<name>` and `bfren/<name>`), a `dockerfile` and, for one stage of it, a `target`. The build context is the repository root.
+* `platforms`: one per line. Only `linux/amd64` and `linux/arm64` are accepted, because Native AOT can't build under QEMU.
+* `dry-run`: builds every image and checks both logins without pushing.
+
+The app is compiled inside its Dockerfile, which picks the runtime from `TARGETARCH`.
+The repository needs `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `QUAY_TOKEN` and `SLACK_WEBHOOK` secrets. Quay.io logs in as the repository owner, unless there is a `QUAY_USERNAME` secret too.
+Quay.io creates a new repository as private, so make it public after the first push.
+
+```yaml
+name: Publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build images and check registry logins without pushing
+        type: boolean
+        default: true
+
+concurrency: # a newer run waits, so a release is never cancelled halfway through tagging
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  docker:
+    uses: bfren/dotnet/.github/workflows/docker.yml@main
+    with:
+      name: Rivendell
+      dotnet-version: "11.0"
+      images: |
+        [
+          { "name": "rivendell", "dockerfile": "Dockerfile" },
+          { "name": "rivendell-relay", "dockerfile": "deploy/relay/Dockerfile", "target": "relay" },
+          { "name": "rivendell-tunnel", "dockerfile": "deploy/relay/Dockerfile", "target": "tunnel" }
+        ]
+      dry-run: ${{ inputs.dry_run || false }} # empty on release, so this pushes
+    secrets: inherit
 ```
 
 ## Claude Code plugin
