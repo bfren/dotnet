@@ -67,7 +67,7 @@ Nothing is tagged unless every image built on every platform. If only the copy t
 * `images`: a JSON list. Each image has a `name` (published as `quay.io/bfren/<name>` and `bfren/<name>`), a `dockerfile` and, for one stage of it, a `target`. The build context is the repository root.
 * `platforms`: one per line. Only `linux/amd64` and `linux/arm64` are accepted, because Native AOT can't build under QEMU.
 
-Only a published release pushes. A run started any other way, e.g. by hand, is a dry run: it builds every image and checks both logins.
+Only a published release pushes, and its tag must be `v` and the contents of the `Version` file. A run started any other way, e.g. by hand, is a dry run: it builds every image and checks both logins.
 Each image is tagged with the version, and with `latest` if GitHub marks the release as the latest one. For a fix to an older major version, untick "Set as the latest release" when publishing it.
 
 The app is compiled inside its Dockerfile, which picks the runtime from `TARGETARCH`.
@@ -81,10 +81,6 @@ on:
   release:
     types: [published]
   workflow_dispatch: # a dry run
-
-concurrency: # a newer run waits, so a release is never cancelled halfway through tagging
-  group: ${{ github.workflow }}
-  cancel-in-progress: false
 
 jobs:
   docker:
