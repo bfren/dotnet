@@ -9,7 +9,7 @@ Reusable GitHub workflows - each repository keeps a small caller file with its o
 |---|---|---|
 | `test.yml` | `solution`*, `name`*, `configuration` (`Debug`), `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style (`--verify-no-changes`), build, test, then `notify.yml` ("Tests Passed" / "Test Failed", skipped when the run is cancelled) |
 | `prepare.yml` | `solution`*, `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style, build `Release`, pack `Pack.csproj`, upload the `nupkgs` artifact |
-| `docker.yml` | `name`*, `dotnet-version`*, `images`*, `platforms` (`linux/amd64`, `linux/arm64`), `dry-run` (`false`) | builds each image on native runners, publishes it to Quay.io and Docker Hub as `latest` and the version, then `notify.yml` (skipped in a dry run) |
+| `docker.yml` | `name`*, `dotnet-version`*, `images`*, `platforms` (`linux/amd64`, `linux/arm64`) | builds each image on native runners and, on a release, publishes it to Quay.io and Docker Hub, then `notify.yml` |
 | `notify.yml` | `name`*, `results`* (pass `${{ toJSON(needs.*.result) }}`), `success-message` (`<name> publish succeeded`), `failure-message` (`<name> publish failed`) | sends the failure message if any job failed or was cancelled, otherwise the success message |
 | `workflow-cleanup.yml` | `days` (`60`) | deletes old workflow runs |
 
@@ -66,7 +66,9 @@ Nothing is tagged unless every image built on every platform. If only the copy t
 * `dotnet-version`: passed to every Dockerfile as the `DOTNET_VERSION` build argument, so declare `ARG DOTNET_VERSION` and use it in `FROM`. Quote it, or YAML reads `11.0` as a number and drops the `.0`.
 * `images`: a JSON list. Each image has a `name` (published as `quay.io/bfren/<name>` and `bfren/<name>`), a `dockerfile` and, for one stage of it, a `target`. The build context is the repository root.
 * `platforms`: one per line. Only `linux/amd64` and `linux/arm64` are accepted, because Native AOT can't build under QEMU.
-* `dry-run`: builds every image and checks both logins without pushing.
+
+Only a published release pushes. A run started any other way, e.g. by hand, is a dry run: it builds every image and checks both logins.
+Each image is tagged with the version, and with `latest` if GitHub marks the release as the latest one. For a fix to an older major version, untick "Set as the latest release" when publishing it.
 
 The app is compiled inside its Dockerfile, which picks the runtime from `TARGETARCH`.
 The repository needs `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `QUAY_TOKEN` and `SLACK_WEBHOOK` secrets. Quay.io logs in as the repository owner, unless there is a `QUAY_USERNAME` secret too.
@@ -78,12 +80,7 @@ name: Publish
 on:
   release:
     types: [published]
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        description: Build images and check registry logins without pushing
-        type: boolean
-        default: true
+  workflow_dispatch: # a dry run
 
 concurrency: # a newer run waits, so a release is never cancelled halfway through tagging
   group: ${{ github.workflow }}
@@ -101,7 +98,6 @@ jobs:
           { "name": "rivendell-relay", "dockerfile": "deploy/relay/Dockerfile", "target": "relay" },
           { "name": "rivendell-tunnel", "dockerfile": "deploy/relay/Dockerfile", "target": "tunnel" }
         ]
-      dry-run: ${{ inputs.dry_run || false }} # empty on release, so this pushes
     secrets: inherit
 ```
 
