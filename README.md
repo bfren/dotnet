@@ -82,6 +82,8 @@ on:
     types: [published]
   workflow_dispatch: # a dry run
 
+# no concurrency group: a dry run waiting in the same group would cancel a waiting release (bfren/dotnet#114)
+
 jobs:
   docker:
     uses: bfren/dotnet/.github/workflows/docker.yml@main
