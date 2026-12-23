@@ -108,9 +108,9 @@ This repository is a Claude Code plugin marketplace (`bfren-dotnet`) with one pl
   * `wrap` and `xml-docs` - writing idiomatic Wrap code and XML doc comments.
   * `commit` (`/dotnet:commit`) - sorts uncommitted changes into batches with commit messages, stages one batch at a time for you to commit, then pushes the branch and opens its PR or updates the open one.
   * `review` (`/dotnet:review`) - reviews a branch against `rules.md` and runs `/code-review`, whenever you choose.
-  * `task-to-pr` (`/dotnet:task-to-pr`) - takes a task to a reviewed PR: branch, code, commits, PR, then review rounds by a fresh agent (Opus first, then Haiku on the fixes only) whose comments get fixed, answered and resolved. Running it is permission to change `src`, commit and push; you still merge.
-  * `close-session` (`/close-session`) - run once before merging: checks CI and the PR body, and records major decisions.
-  * `sync-repo` (`/sync-repo [all]`) - after merging: switches to `main`, pulls, and deletes merged branches.
+  * `task-to-pr` (`/dotnet:task-to-pr`) - takes a task to a reviewed PR: branch, code, commits, PR, then review rounds by a fresh agent (Opus first, then Haiku on the fixes only) whose comments get fixed, answered and resolved. Running it is permission to change `src`, commit and push, but it never merges.
+  * `close-session` (`/close-session`) - run once before merging: checks CI and the PR body, and records major decisions, but writes no code. Then asks whether to merge the PR, and after a yes merges it and runs `sync-repo`.
+  * `sync-repo` (`/sync-repo [all]`) - after merging (`close-session` runs it for you): switches to `main`, pulls, and deletes merged branches.
   * `prep-release` (`/prep-release`) - prepares a release in a prep PR and a draft GitHub release.
 
 Turn it on in each repository's checked-in `.claude/settings.json` (this repository does too, so `/sync-repo` runs here):

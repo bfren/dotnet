@@ -86,7 +86,7 @@ Every piece of work starts with a GitHub issue. Before changing any files:
 Claude doesn't stack branches. If the checked-out branch has an open PR and isn't for this work, don't switch or cut a branch yet: say which branch and PR they're on, and ask which they want:
 
 - cut the new branch from `main` and leave the PR open;
-- finish the PR first: `/close-session`, the user merges it, `/sync-repo`, then cut the new branch from `main`;
+- finish the PR first: `/close-session`, then cut the new branch from `main`;
 - or the user stacks a branch and PR themselves.
 
 On a branch the user stacked by hand, its PR goes into the branch below it. Don't rebase or retarget it unless asked.
@@ -109,12 +109,11 @@ Only the user adds rules to this file. An idea for one goes to the user in a lin
 ## Before merging
 
 - `/dotnet:review` reviews the branch against these rules and runs `/code-review` for correctness. The user chooses when to run it.
-- `/close-session` runs once, before the merge: it checks CI and the PR body, and records major decisions.
-- After the merge, `/sync-repo` switches back to `main` and deletes the merged branch.
+- `/close-session` runs once, before the merge: it checks CI and the PR body, records major decisions (writing no code), then asks to merge. After a yes it merges and runs `/sync-repo`.
 
 ## Before acting
 
-Only the user merges PRs: never run `gh pr merge`. Prepare releases with `/prep-release`. Only the user publishes a release: never tag or publish.
+Only the user decides to merge: never run `gh pr merge`, except in `/close-session` after a yes to merging that PR. Prepare releases with `/prep-release`. Only the user publishes a release: never tag or publish.
 
 Usually the user writes the code in `src` and `apps`, and Claude writes tests and benchmarks. Commit, push, open a PR or edit a PR's body only when the user asks. Code in `src` and `apps` is the user's to commit unless they say Claude may; Claude may commit the other files it wrote. Stage only the files you changed, never the user's own edits, so `git add -A` is out.
 
