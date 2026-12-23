@@ -39,7 +39,7 @@ Reading the output:
 - **Branch:** if the checkout is on another branch, another session may be working in it: don't switch, skip steps 2 and 3, and go to the hand-over in step 4: what is uncommitted or unpushed here isn't this PR's. "no upstream configured" under "not pushed" means the branch was never pushed.
 - **PR:** if it has merged, say that this skill is for before the merge, suggest `/sync-repo`, and stop. If there is no PR yet, say so and offer to open one; on a yes, open it as `rules.md` says ("Issues, branches and PRs") and run the block again with its number, otherwise do step 2 and go to the hand-over in step 4.
 - **Merge state:** `DIRTY` means the PR has conflicts, so it isn't ready to merge. `UNKNOWN` means GitHub hasn't worked it out yet: step 4 checks again.
-- **Checks:** only the number that passed and any that didn't are listed. `pending` ones are waited for in step 4. "no checks reported" means the repository runs no CI on PRs: report that as no CI, not as a failure.
+- **Checks:** only the number that passed and any that didn't are listed. `pending` ones are waited for in step 4. "no checks reported" means no CI only if no workflow in `.github/workflows` runs on `pull_request` for this PR (mind branch and path filters): then report it as no CI, not as a failure. Otherwise the checks haven't started: see step 4.
 - **Comments and threads:** each shows its first 150 characters. Read one in full only when that start shows it asks for something that has no answer below it.
 - **Issues:** "closes" is GitHub's list, which is empty for a PR into a branch other than the default (such as `v1`), so look for `Closes #<issue>` in the body too. The issue the branch is named for must have one: if it doesn't, see step 3. Check that the PR finishes each issue it closes, from what the conversation already shows of it; run `gh issue view <issue> --json body` only for one it doesn't. If the PR doesn't finish one, note what is left for steps 3 and 4. If it's unclear why something in the branch was done, say so rather than guessing a reason.
 
@@ -64,12 +64,12 @@ The PR body is the history of the change, so it must say what changed and why, a
 
 ## 4. Merge or hand over
 
-If step 1 showed a check as `pending` or the merge state as `UNKNOWN`, or step 2 pushed a commit, those results are out of date. Wait for CI with `gh pr checks <pr> --watch`, run in the background, then run the step 1 block again. Just after a push, "no checks reported" can mean that CI hasn't started: if step 1 listed checks, try again before believing it. If the merge state is still `UNKNOWN`, check it once more.
+If step 1 showed a check as `pending`, checks that haven't started or the merge state as `UNKNOWN`, or step 2 pushed a commit, those results are out of date. Wait for CI with `gh pr checks <pr> --watch`, run in the background, then run the step 1 block again. If a workflow should run but there are still no checks, wait a minute and try once more; if there are still none, that blocks the merge. If the merge state is still `UNKNOWN`, check it once more.
 
 Then give the user a short summary:
 
 - The PR link, its state and base, whether it has conflicts, and CI on its latest commit.
-- Review threads still open, and anything uncommitted or unpushed, with the file for each.
+- Review threads still open, and anything uncommitted, unpushed or unpulled, with the file for each.
 - What each issue still needs, if this PR doesn't finish it.
 - Any issue to close by hand after the merge, because the PR goes into a branch other than the default and GitHub ignores `Closes` there.
 - Rule ideas from step 2, one line each.
@@ -77,7 +77,7 @@ Then give the user a short summary:
 
 The PR can merge only if ALL of these hold:
 
-- it is open and its branch is checked out, with nothing uncommitted or unpushed;
+- it is open and its branch is checked out, with nothing uncommitted, unpushed or unpulled (`[behind N]` in step 1);
 - every check on its latest commit passed or was skipped, or the repository runs no CI on PRs;
 - the merge state is `CLEAN`;
 - there are no unresolved threads, and no comment still asks for something;
@@ -85,7 +85,7 @@ The PR can merge only if ALL of these hold:
 
 **If any doesn't hold, this is the hand-over:** end the summary with what blocks the merge and what would clear it, and stop. Don't ask to merge.
 
-**If they all hold**, end the summary with "shall I merge #<pr> into `<base>`?". If GitHub doesn't delete merged branches here (step 1), ask "shall I merge #<pr> into `<base>` and delete `<branch>` on GitHub?" instead, because `/sync-repo` only tidies branches that are gone from GitHub. Only a yes to this question allows the merge. On a no, stop: the next step is the user's.
+**If they all hold**, end the summary with "shall I merge #<pr> into `<base>`?". If GitHub doesn't delete merged branches here (step 1), ask "shall I merge #<pr> into `<base>` and delete `<branch>` on GitHub?" instead, because `/sync-repo` only tidies branches that are gone from GitHub. If `gh pr list --base <branch>` shows an open PR stacked on it, don't offer to delete it, as that could close the PR: say why it stays. Only a yes to this question allows the merge. On a no, stop: the next step is the user's.
 
 On a yes, merge the commit that was checked, using its full SHA from the last run of the step 1 block, so a later push can't slip in:
 
@@ -100,4 +100,10 @@ If the user agreed to deleting the branch, run `gh api -X DELETE 'repos/{owner}/
 
 ## 5. Sync
 
-Only after the state printed `MERGED`, run the `dotnet:sync-repo` skill with the Skill tool and no argument. The yes to the merge covers it. Pass its report on to the user, with anything from the summary they still have to do, such as closing an issue by hand.
+Only after the state printed `MERGED`, wait for the branch to go from GitHub, which takes a few seconds after the merge (skip this if it is staying):
+
+```bash
+for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(git ls-remote --heads origin <branch>)" ] && echo gone && break; sleep 2; done
+```
+
+Then run the `dotnet:sync-repo` skill with the Skill tool and no argument. The yes to the merge covers it. Pass its report on to the user, with anything from the summary they still have to do, such as closing an issue by hand.
