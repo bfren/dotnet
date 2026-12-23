@@ -109,7 +109,7 @@ Only the user adds rules to this file. An idea for one goes to the user in a lin
 ## Before merging
 
 - `/dotnet:review` reviews the branch against these rules and runs `/code-review` for correctness. The user chooses when to run it.
-- `/close-session` runs once, before the merge: it checks CI and the PR body, records major decisions (never writing code), and asks to merge. After a yes it merges and runs `/sync-repo`.
+- `/close-session` runs once, before the merge: it checks CI and the PR body, records major decisions (writing no code), then asks to merge. After a yes it merges and runs `/sync-repo`.
 
 ## Before acting
 
