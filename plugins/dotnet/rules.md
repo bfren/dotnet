@@ -19,9 +19,7 @@ Follow `.editorconfig`: tabs in `.cs` files, 2 spaces in XML, JSON, YAML and pro
 
 ## Style checking
 
-The build is the only style gate (`EnforceCodeStyleInBuild` is on), so CI calls the shared `test.yml` with `style: false`. `AnalysisLevel` is pinned (e.g. `11.0-recommended`) so a newer SDK can't add rules that fail CI. Any warning fails CI, while a local build only shows it, except NU1901 (a low-severity vulnerability), which stays a warning.
-
-Only a few rules are warnings: IDE0005 (unnecessary `using`), IDE0055 (formatting), IDE0060 (unused parameter), IDE1006 (naming), the CA rules in the pinned analysis level, and the compiler, nullability and XML doc warnings. Every other style preference is a suggestion and never fails anything. Use `dotnet format style` to apply fixes, not as a check. Add a pragma only for a single real exception.
+The build is the only style gate, so CI calls `test.yml` with `style: false`. Fix every warning: CI fails on any except NU1901 (a low-severity vulnerability). Style suggestions never fail. Keep `AnalysisLevel` pinned, so a newer SDK can't add rules that fail CI. Use `dotnet format style` to apply fixes, not as a check. Add a pragma only for a single real exception.
 
 ## Layout
 
@@ -42,17 +40,17 @@ Load the `wrap` skill before writing, changing or reviewing code that uses Wrap,
 
 ## Functional C#
 
-- Model data as records. Model variants as `closed` record hierarchies or `union` types, and use switch expressions over them.
+- Model data as records, and variants as `closed` record hierarchies or `union` types with switch expressions over them.
 - Return a `Failure` for errors at request time and from domain logic. Configuration errors throw at startup. Throw elsewhere only where the API says so (`Unwrap`, `Expect`).
-- `bool` is fine for predicates and the `TryX` pattern. Return a union when the caller has to act on more than one reason.
-- Don't add a discard arm (`_ =>`) to a `switch` over a union, unless an analyser (IDE0010) or a measured cost needs one. Say which in a comment.
-- Fewer allocations beat neater syntax. LINQ is fine off the hot path; on a hot path, measure, and use a loop if LINQ costs more.
-- Use `ImmutableArray<T>` or frozen collections for fixed data. Give an `ImmutableArray<T>` out as itself, not as `IEnumerable<T>` or `IReadOnlyList<T>`, which allocates.
+- `bool` is fine for predicates and the `TryX` pattern. Return a union when the caller must act on more than one reason.
+- No discard arm (`_ =>`) in a `switch` over a union, unless an analyser (IDE0010) or a measured cost needs one: say which in a comment.
+- Fewer allocations beat neater syntax. LINQ is fine off the hot path; on it, measure, and use a loop if LINQ costs more.
+- Use `ImmutableArray<T>` or frozen collections for fixed data. Give an `ImmutableArray<T>` out as itself: as an interface, it allocates.
 - A mutable builder is fine when it is locked before use (Merlin's `Router`).
-- Choose struct or class for each type by measuring, and give the reason in a comment on the type.
-- Extensions: classic `this` methods in partial static classes, one method per file. Use extension blocks only for extension properties, static members or operators.
-- When a property needs logic in an accessor (validating, normalising, lazy setup), use the `field` keyword, not a private backing field: `get => field ?? http.User;` (Merlin's `Req.User`). Keep a named field only when another member must read or write it past the accessor's logic, or when it is not one property's backing store, and say why in a comment beside it (Wrap's `Monad`).
-- Avoid the null-forgiving `!` and nullable types (`T?`) unless absolutely necessary: `!` hides a missing value from the compiler, so the code can throw at runtime. Handle a value that may be missing with a `switch` that has a fallback, or with `Maybe<T>`.
+- Choose struct or class by measuring, and say why in a comment on the type.
+- Extensions: classic `this` methods in partial static classes, one per file. Extension blocks only for extension properties, static members or operators.
+- For logic in a property accessor, use the `field` keyword: `get => field ?? http.User;`. Keep a named field only when another member must bypass that logic, or it isn't one property's backing store, and say why in a comment beside it.
+- Avoid the null-forgiving `!`, which hides a missing value from the compiler, and nullable types (`T?`), unless absolutely necessary. Handle a value that may be missing with `Maybe<T>` or a `switch` that has a fallback.
 
 ## Culture
 
@@ -60,7 +58,7 @@ Format and parse every value with an explicit culture, never the current one: pa
 
 ## Embedded files
 
-Don't embed files in a `.resx` as `ResXFileRef` entries: C# Dev Kit on macOS empties `Resources.Designer.cs` for them, even with forward-slash paths (bfren/rnd#291). Add the file to the project with `<EmbeddedResource Include="…" LogicalName="…" />` and read it with `Assembly.GetManifestResourceStream("<LogicalName>")`.
+Use `<EmbeddedResource>` with a `LogicalName`, not a `ResXFileRef` in a `.resx`, which C# Dev Kit on macOS breaks (bfren/rnd#291).
 
 ## XML doc comments
 
