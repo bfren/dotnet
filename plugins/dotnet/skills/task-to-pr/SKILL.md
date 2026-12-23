@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # Turn a task into a reviewed PR
 
-Take one task from request to a clean, reviewed PR, and leave the PR open for the user to merge. Read the repository's `CLAUDE.md` first: where it differs from `rules.md`, it wins, and the behaviour it lists as intended is not a finding.
+Take one task from request to a clean, reviewed PR, and leave the PR open: this skill never merges it. Read the repository's `CLAUDE.md` first: where it differs from `rules.md`, it wins, and the behaviour it lists as intended is not a finding.
 
 The request: $ARGUMENTS
 
@@ -166,4 +166,4 @@ Before reporting, check the PR body still matches every commit on the branch (`g
 
 ## 5. Report
 
-The PR link, the number of rounds, what was fixed, what was rejected and why, which people's threads are still open and waiting for an answer. The PR stays open for the user to merge; the next steps are `/close-session` before merging and `/sync-repo` after.
+The PR link, the number of rounds, what was fixed, what was rejected and why, which people's threads are still open and waiting for an answer. The PR stays open; the next step is `/close-session`, which asks before merging and then runs `/sync-repo`.
