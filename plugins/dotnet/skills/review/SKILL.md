@@ -76,6 +76,8 @@ Check each of the rest yourself before sorting it: open the cited lines and any 
 - **A finding** when the diff, a file or a command shows the problem.
 - **To confirm by running** when it is a guess about what will happen at run time that running the change would settle: "might prompt for permission", "might ignore `model:`", "might skip the check". Write down the run that settles each one (what to run and what to watch for). These are not findings: don't offer to fix them until a run shows the problem.
 
+A claim about how something outside the repository behaves (GitHub, `gh`, git, Claude Code) is a guess until its documentation, its `--help` or a real example shows it. Look for one of those first, with read-only commands. If none settles it, it goes under **To confirm by running**.
+
 Mark each Rules or Correctness finding, from this step and step 2, **blocking** if it would make the code or skill do the wrong thing, otherwise **nit**. A bug that was there before the branch is never blocking: list it in one line as a possible new issue. Lean findings are their own group, neither blocking nor nits.
 
 ## 4. Report
