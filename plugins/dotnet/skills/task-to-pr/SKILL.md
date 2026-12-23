@@ -1,7 +1,7 @@
 ---
 name: task-to-pr
 description: Turn a task into a reviewed PR
-when_to_use: Take one task in a bfren .NET repository from request to a reviewed PR - issue, branch, code and tests, commits, PR, then up to 3 review rounds, each by a fresh Sonnet agent that posts inline comments, which get fixed, answered and resolved. Accepts an issue number or URL, plain text, the task discussed in the chat, or a PR link to continue an open PR. Commits, pushes and posts on GitHub, so it runs only when the user types /dotnet:task-to-pr, never on Claude's own initiative.
+when_to_use: Take one task in a bfren .NET repository from request to a reviewed PR - issue, branch, code and tests, commits, PR, then up to 3 review rounds, each by a fresh agent (Opus first, then Haiku on the fixes only) that posts inline comments, which get fixed, answered and resolved. Accepts an issue number or URL, plain text, the task discussed in the chat, or a PR link to continue an open PR. Commits, pushes and posts on GitHub, so it runs only when the user types /dotnet:task-to-pr, never on Claude's own initiative.
 argument-hint: "[<issue> | <pr url> | <task>]"
 disable-model-invocation: true
 ---
@@ -29,7 +29,7 @@ Everything else in `rules.md` still holds: never merge, tag or publish, never fo
 - **An issue number or URL:** `gh issue view <n> --json title,body,comments`. Not `--comments`: it leaves out the body. An issue in another repository's tracker that you have no tool for: ask the user to paste it. Never guess what an issue says.
 - **Plain text, or no argument:** the task is that text plus what the conversation discussed. Find or create its issue as `rules.md` says ("Issues, branches and PRs").
 
-Restate the task in one or two sentences and give the plan in plain words. Say that it includes changing code in `src`, committing, pushing the branch, opening the PR, posting reviews, and replying to and resolving comments on GitHub. Give the cost too: up to 3 review rounds, each one `/code-review` agent on this session's model, if the PR changes more than Markdown, and one Sonnet agent running `dotnet:review`. Wait for the user's go, then carry out the plan. Ask before widening its scope.
+Restate the task in one or two sentences and give the plan in plain words. Say that it includes changing code in `src`, committing, pushing the branch, opening the PR, posting reviews, and replying to and resolving comments on GitHub. Give the cost too: up to 3 review rounds, each one `/code-review` agent on this session's model, if the round covers more than Markdown, and one agent running `dotnet:review`: Opus on low effort for round 1, which reviews the whole PR, then Haiku on high effort for later rounds, which review only what changed since the round before. Wait for the user's go, then carry out the plan. Ask before widening its scope.
 
 ## 2. Branch
 
@@ -50,28 +50,44 @@ Work in the current checkout, following `rules.md` ("Issues, branches and PRs"),
 
 ## 4. Review loop
 
-Keep a round counter, starting at 1, and a list of **decisions**: findings you rejected, each with the reason.
+Keep a round counter, starting at 1, the full SHA of the commit each round reviewed (none if its verdict was `incomplete`), and a list of **decisions**: findings you rejected, each with the reason.
 
-### 4a. Review with a fresh Sonnet agent
+### 4a. Review with a fresh agent
 
 The `dotnet:review` skill decides what is checked, what may be skipped and how findings are written. This skill runs `/code-review`, has an agent do the rest of the review and post its report on the PR, and acts on its verdict.
 
-Run `/code-review` yourself, never leave it to the review agent: Sonnet agents skipped it on 17 of 26 reviews of code PRs, whatever the skill said (bfren/dotnet#112). Each round, before starting the agent, list the changed files that aren't Markdown:
+First set what the round covers:
+
+- **Round 1:** the whole PR.
+- **Later rounds:** only what changed since the last reviewed commit, `<last sha>..<head sha>`. If no round has finished a review, or `git merge-base --is-ancestor <last sha> HEAD` fails (the branch was rebased), or `git log --merges --oneline <last sha>..HEAD` lists anything (`main` was merged in, so the range holds other PRs' changes), the round covers the whole PR again.
+
+Run `/code-review` yourself, never leave it to the review agent: Sonnet agents skipped it on 17 of 26 reviews of code PRs, whatever the skill said (bfren/dotnet#112). Each round, before starting the agent, list the changed files it covers that aren't Markdown:
 
 ```bash
+# the whole PR
 gh pr diff <n> --name-only --exclude '*.md'
+# only what changed since the last round
+git diff --name-only <last sha>..<head sha> -- ':!*.md'
 ```
 
-- **It lists any file:** run `/code-review medium <branch>` (another level only if the user gave one) and wait for its result. Don't fix its findings yet: the review agent checks them first.
-- **It lists nothing:** the result is `not needed, every changed file is Markdown`.
+- **It lists any file:** run `/code-review medium <branch>` for the whole PR, or `/code-review medium <last sha>..<head sha>` for only what changed (another level only if the user gave one), and wait for its result. Don't fix its findings yet: the review agent checks them first.
+- **It lists nothing:** the result is `not needed, every changed file this round covers is Markdown`.
 - **The user ruled `/code-review` out:** the result is `ruled out by the user`.
 
-Then start a NEW agent with the Agent tool: `subagent_type: "general-purpose"`, `model: "sonnet"`, never a fork, so it reviews with fresh eyes and runs on Sonnet, not Opus. Wait for its answer. If the Agent tool is not available, run `dotnet:review` yourself and say in the report that the review was not independent.
+Then start a NEW agent with the Agent tool: `subagent_type: "general-purpose"`, never a fork, which would ignore the model and effort and not review with fresh eyes. Set both from the round counter (bfren/dotnet#118):
 
-Its prompt. Fill in the placeholders and add nothing else, unless the user set a limit for this task:
+- **Round 1:** `model: "opus"`, `effort: "low"`. Nothing later catches a rule, XML doc or Lean problem this round misses.
+- **Later rounds:** `model: "haiku"`, `effort: "high"`.
+
+Wait for its answer. If the Agent tool is not available, run `dotnet:review` yourself and say in the report that the review was not independent.
+
+Its prompt. Fill in the placeholders and add nothing else, unless the user set a limit for this task. `<scope>` is one of:
+
+- the whole PR: `Review the whole PR.`
+- only what changed: `Commit <last sha> is already reviewed. Review as step 1 of the skill says for a branch this session already reviewed: only what changed since that commit (git diff <last sha>..<head sha>), only blocking findings, and nothing the last round passed or raised. Read the PR's earlier reviews and threads to see what was raised.`
 
 > Review PR `<url>`. The code is checked out at `<repository path>`, on the PR's branch; work there. This is review round `<N>`. Change no code, and commit or push nothing. The user approved posting this review on the PR.
-> 1. Load the `dotnet:review` skill with the Skill tool and follow all of it for PR `<n>`, except that its step 4 report is posted on the PR as below, and offers no fixes. Read the issue the PR closes or is part of with `gh issue view <issue> --json title,body,comments`. Behaviour it asks for is not a finding.
+> 1. Load the `dotnet:review` skill with the Skill tool and follow all of it for PR `<n>`, except that its step 4 report is posted on the PR as below, and offers no fixes. Read the issue the PR closes or is part of with `gh issue view <issue> --json title,body,comments`. Behaviour it asks for is not a finding. `<scope>`
 > 2. `/code-review` has already been dealt with for commit `<short sha>`. Its result, word for word: `<result>`. Use it in step 3 and don't run `/code-review` again. If no result is given here, or the PR's head is another commit, the verdict is `incomplete`.
 > 3. These decisions are already made. Do not report them again unless you have a new concrete case: `<decisions list, or "none">`.
 > 4. Post the report as ONE GitHub review with event `COMMENT`, as the JSON `{"event":"COMMENT","body":"...","comments":[{"path":"...","line":N,"side":"RIGHT","body":"..."}]}`. Each blocking or Lean finding is one inline comment, on the line it is about (`start_line` plus `line` for a range). It starts with `**dotnet:review (round <N>): <Rules|Correctness|Lean> <number>**`, then gives the finding as step 4 sets it out. The rest of the report goes in the review body. The body's first line is `dotnet:review (round <N>)`. The second is `Automated review by a Claude agent, posted from the user's account. PR #<n>, commit <short sha>.`, with the commit you reviewed. The verdict line ends it.
@@ -103,6 +119,8 @@ query($owner:String!,$repo:String!,$pr:Int!){repository(owner:$owner,name:$repo)
 - Review bodies and plain PR comments: every one that asks for something and has no answer yet.
 - A comment is from the review agent only if its body starts with `**dotnet:review` or `dotnet:review`. Everything else is from a person or another tool.
 
+Then compare this round's `/code-review` result, if it ran, with the posted review. The agent filters those findings, and nothing else catches a real bug it drops. Every finding missing from the review, or counted there only as a nit, is an open item too.
+
 ### 4c. Judge, fix, answer, resolve
 
 Before judging a finding, check it against the spec: the issue and the plan the user approved. If fixing it would add to, change or contradict the spec, don't fix or reject it. Ask the user, and keep working on the rest. Their answer makes it a real issue or intended. Until then, leave its thread open and don't start another round (bfren/dotnet#116).
@@ -118,7 +136,7 @@ Don't accept a finding just because it was written down, and don't reject one ju
 Then, in this order:
 
 1. Build and test as in step 3, commit (` - #<issue>`, saying the change answers the review, as the `commit` skill does), push. Normal commits, never a force-push, so comments stay on their lines.
-2. Answer EVERY item on GitHub, except those waiting for the user's answer, in plain English:
+2. Answer EVERY item on GitHub, except those waiting for the user's answer, in plain English. A `/code-review` finding the agent dropped has nothing to answer: if you fixed it, say so in a PR comment; if you rejected it, only add it to the decisions list.
    - fixed: `Fixed in <short sha>: <what changed>.`
    - false positive or intended: the reason in one or two sentences.
 
@@ -140,7 +158,7 @@ Then, in this order:
 
 ### 4d. Again or done
 
-- Done when the last round's verdict is `ready for /close-session`, with no Lean findings, AND the only unresolved threads are people's threads you answered and left open.
+- Done when the last round's verdict is `ready for /close-session`, with no Lean findings, AND every `/code-review` finding the agent dropped was checked and none led to a fix, AND the only unresolved threads are people's threads you answered and left open.
 - Otherwise add 1 to the round counter and go back to 4a.
 - After round 3 with something still open, stop: tell the user what is left and ask whether to run more rounds. Three rounds, because the first finds most real problems and the second checks the fixes; later rounds mostly find new trims.
 
