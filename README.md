@@ -131,6 +131,8 @@ Turn it on in each repository's checked-in `.claude/settings.json` (this reposit
 
 The plugin has no `version`, so each new commit on `main` is a new version. To try changes before pushing, run `claude --plugin-dir ../dotnet/plugins/dotnet` from a sibling repository.
 
+To update the plugin in every repository in `dotnet.code-workspace`, run `/update-plugin` here. It then checks each installed version against `main`, so it doesn't rely on auto-update. It is in `.claude/skills`, not in the plugin, so that an old plugin can't mean an old copy of the skill (#128).
+
 ## Rulesets
 
 `rulesets/main.json` protects the default branch: no deletion or force push, signed commits, changes through a pull request (no approvals needed), and the `test / restore-build-test` check must pass (the `test` caller job running the shared `test.yml`).
