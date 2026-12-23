@@ -100,10 +100,12 @@ If the user agreed to deleting the branch, run `gh api -X DELETE 'repos/{owner}/
 
 ## 5. Sync
 
-Only after the state printed `MERGED`, wait for the branch to go from GitHub, which takes a few seconds after the merge (skip this if it is staying):
+Only after the state printed `MERGED`, wait for GitHub to delete the branch, checking every 5 seconds for up to a minute (skip this if the branch is staying):
 
 ```bash
-for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(git ls-remote --heads origin <branch>)" ] && echo gone && break; sleep 2; done
+for i in {1..12}; do sleep 5; git ls-remote --exit-code --heads origin refs/heads/<branch> >/dev/null; [ $? -eq 2 ] && echo gone && break; done   # 2: no such branch, so a network error doesn't count as gone
 ```
+
+If it never prints `gone`, say so, tell the user to run `/sync-repo` once the branch has gone, and stop.
 
 Then run the `dotnet:sync-repo` skill with the Skill tool and no argument. The yes to the merge covers it. Pass its report on to the user, with anything from the summary they still have to do, such as closing an issue by hand.
