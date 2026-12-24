@@ -1,7 +1,7 @@
 ---
 name: sync-repo
 description: Switch to main and tidy merged branches
-when_to_use: Bring a bfren .NET checkout back in line with GitHub - if the checked-out branch's PR has merged and the branch was deleted on GitHub, switch back to main and pull, and delete local branches whose PRs have merged. Acts on the current repository, or with `all` in bfren/dotnet on every repository in its workspace. Use for "sync the repo", "reset and pull", "tidy up branches", /sync-repo.
+when_to_use: Use for "sync the repo", "reset and pull", "tidy up branches", /sync-repo.
 argument-hint: "[all]"
 context: fork
 model: haiku
@@ -68,4 +68,12 @@ Delete each merged branch with `git branch -D <branch>`. Leave every other branc
 
 ## Report
 
-One line per repository: the branch it is on now, what was pulled (`<old>..<new>`, or up to date), branches deleted, and branches left with the reason for each. Then the open decisions in each repository synced (`gh issue list --label decision --state open --json number,title,url`, which prints `[]` if the repository has no `decision` label), under a heading naming the repository, one line each with the issue number as a link to its `url`, then its title. Then list anything that needs the user: uncommitted work, diverged branches, `gone` branches with no merged PR.
+One line per repository, in this form, leaving out `Deleted` or `Left` when there are none:
+
+```text
+<repository>: on <branch>, pulled <old>..<new> (or: up to date). Deleted: <branch>, <branch>. Left: <branch> (<reason>), <branch> (<reason>).
+```
+
+Then the open decisions in each repository synced (`gh issue list --label decision --state open --json number,title,url`, which prints `[]` if the repository has no `decision` label), under a heading naming the repository, one line each with the issue number as a link to its `url`, then its title. Then, under `Needs you:`, one line for each thing that needs the user: uncommitted work, diverged branches, `gone` branches with no merged PR. Leave the heading out if there are none.
+
+Nothing else: no introduction, no summary, and no list of what the skill didn't do, such as "I did not commit" (bfren/dotnet#136).

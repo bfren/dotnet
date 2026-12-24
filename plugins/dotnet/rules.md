@@ -79,7 +79,7 @@ Every piece of work starts with a GitHub issue. Before changing any files:
 
 1. **Issue:** look for an open issue that covers the work (`gh issue list --search "<words>"`). If there isn't one, create it with a short title and a body that says the problem, why it matters and any proposed solutions.
 2. **Branch:** if the user is already on a branch for the work, stay on it. Otherwise cut `<issue>-<slug>` from `main` (`git switch main`, `git pull`, `git switch -c <issue>-<slug>`), e.g. `183-remove-either`, with no `#`. If there are uncommitted changes, ask before switching. Other issues can be part of the same branch's work.
-3. **PR:** open it into the branch it was cut from. The body says what changed and why, and has `Closes #<issue>` for every issue it finishes.
+3. **PR:** open it into the branch it was cut from. The body says what changed and why, and has `Closes #<issue>` for every issue it finishes, and ends with the session's attribution line, if it has one. To update a body, change only what is missing or stale and keep the rest, that line included.
 
 Claude doesn't stack branches. If the checked-out branch has an open PR and isn't for this work, don't switch or cut a branch yet: say which branch and PR they're on, and ask which they want:
 
