@@ -1,7 +1,7 @@
 ---
 name: prep-release
 description: Prepare a repository for release
-when_to_use: Prepare a bfren .NET repository for release - check every change since the last tag, the Version bump and prerelease dependencies, bring the changelog and README up to date in a prep PR, and write the release notes into a draft GitHub release. Use for "prep for release", "prepare <repo> for release", "get <repo> ready to release", /prep-release <repo>.
+when_to_use: Use for "prep for release", "prepare <repo> for release", "get <repo> ready to release", /prep-release <repo>.
 argument-hint: "[<folder> ...]"
 ---
 

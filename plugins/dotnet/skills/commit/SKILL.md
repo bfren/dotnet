@@ -1,7 +1,7 @@
 ---
 name: commit
 description: Stage changes in batches with commit messages
-when_to_use: Sort the uncommitted changes in a bfren .NET repository into one or more batches, each with a commit message that references its issue, then stage one batch at a time so the user can copy the message and commit it themselves, then push the branch and open its PR or bring the open one up to date. Never commits. Use for "commit this in batches", "stage the commits", "what should the commits be", /dotnet:commit.
+when_to_use: Use for "commit this in batches", "stage the commits", "what should the commits be", /dotnet:commit.
 argument-hint: "[any notes on how to split]"
 ---
 
@@ -122,8 +122,8 @@ Then find the branch's PR. Name the branch: without it, `gh` uses whatever is ch
 gh pr list --head <branch> --state all --json number,url,state,baseRefName,title,body
 ```
 
-- **No PR:** open one into the branch this one was cut from: `main`, unless the conversation says the user stacked it on another branch (`rules.md` - "Issues, branches and PRs"). If that is unclear, ask. Write the body to a file in the scratchpad and run `gh pr create --base <base> --head <branch> --title "<title>" --body-file <file>`. The title says what the PR changes, in the style of the commit messages without the issue number. The body says what changed and why, has `Closes #<issue>` for every issue the PR finishes, and ends with the session's attribution line, if it has one.
-- **An open PR:** compare its title and body with every commit on the branch (`git log --oneline origin/<base>..`). If the new commits leave them incomplete or stale, write the corrected body, keeping the rest of it as it is, its attribution line included, and apply it with `gh pr edit <pr> --body-file <file>` (add `--title` if the title no longer fits). Only claim what the commits show. If nothing needs changing, leave the PR alone.
+- **No PR:** open one into the branch this one was cut from: `main`, unless the conversation says the user stacked it on another branch (`rules.md` - "Issues, branches and PRs"). If that is unclear, ask. Write the body to a file in the scratchpad and run `gh pr create --base <base> --head <branch> --title "<title>" --body-file <file>`. The title says what the PR changes, in the style of the commit messages without the issue number. The body is as `rules.md` says ("Issues, branches and PRs").
+- **An open PR:** compare its title and body with every commit on the branch (`git log --oneline origin/<base>..`). If the new commits leave them incomplete or stale, write the corrected body as `rules.md` says ("Issues, branches and PRs"), and apply it with `gh pr edit <pr> --body-file <file>` (add `--title` if the title no longer fits). Only claim what the commits show. If nothing needs changing, leave the PR alone.
 - **Only merged or closed PRs:** the branch's earlier work has already merged or been dropped. Stop and ask whether to open a new PR.
 
 Finish with a short summary: every batch is committed, which files were left out and why, that only the final tree was tested, and the PR's link, saying whether it was opened, updated (and what changed) or left as it was.

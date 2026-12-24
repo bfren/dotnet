@@ -1,7 +1,7 @@
 ---
 name: review
 description: Review a branch against the bfren rules
-when_to_use: Review a branch or pull request in a bfren .NET repository against the bfren rules in rules.md (culture, tests, XML docs, Wrap, layout, shared files matching Wrap, commit and PR conventions) and run /code-review for correctness, uncommitted changes included. A gate the user runs when they choose, mid-work or before merging. Use for "review the PR", "review this against the rules", "is this ready to merge", /dotnet:review [<pr>].
+when_to_use: Use for "review the PR", "review this against the rules", "is this ready to merge", /dotnet:review [<pr>].
 argument-hint: "[<pr>]"
 ---
 
@@ -30,7 +30,7 @@ If the PR has merged or closed, say so and ask whether to review it anyway.
 
 ## 2. Check the rules
 
-Read `rules.md` first, even if the session seems to have it already: it is two folders up from this skill's base directory (`../../rules.md`), and a subagent may not have been given it. It is the only copy of the rules, so check against its text, not from memory.
+The `SessionStart` hook loads `rules.md` into every main session, where it starts `# bfren .NET conventions`. If this session has that text in full, check against it and don't read the file again (bfren/dotnet#136). If it doesn't (a subagent isn't given it, and a long session may only have a summary), read it first: it is two folders up from this skill's base directory (`../../rules.md`). Either way, check against its text, not from memory.
 
 Go through `rules.md` section by section. For each section that applies to the branch, check every changed file it covers, and the commits and PR too, reading enough of the surrounding code to judge it, not only the diff lines. The build enforces formatting and file headers, so leave those to it. Each finding names the file and line, the rule (its `rules.md` section or the `CLAUDE.md` line), and what to change.
 
@@ -52,7 +52,7 @@ If the branch changes C# and the checkout is on it, build and test as `rules.md`
 
 ## 3. Check correctness
 
-**If your prompt gives the result of `/code-review` for this commit**, as `task-to-pr` does, don't run it again: check its findings as set out below. If the result is that it wasn't needed or was ruled out, read the diff yourself for blocking problems instead. With no result given, decide whether it runs:
+**If your prompt says the caller handles `/code-review` for this commit**, as `task-to-pr` does, don't run it. If the caller is running it, the caller also checks its findings: your findings are those of step 2, sorted and marked as set out below, and the report says correctness is the caller's. If the prompt says it wasn't needed or was ruled out, read the diff yourself for blocking problems instead. With nothing said, decide whether it runs:
 
 Run the command for what you are reviewing. It lists the changed files that aren't Markdown:
 
@@ -91,9 +91,9 @@ Then give the blocking findings in two groups, **Rules** and **Correctness**, th
 - **Fix:** the smallest change that works, preferring one that deletes code;
 - **If we skip it:** what happens to users, callers or the next person to change it.
 
-Put all the nits in one line after them, such as "3 nits (wording in `rules.md` and the README), not worth changing", with no locations or fixes. Then, in a separate group, **To confirm by running**, list the guesses from step 3, each as `path:line` - what might happen - the run that settles it. Name each `rules.md` section you checked, say which found nothing, and say which checks couldn't run (the build, a shared file with no copy in Wrap). Say whether `/code-review` ran: its level and what it found, or the step 3 command and its empty output. In **Rules** and **Correctness**, only claim what the diff, a file or a command shows.
+Put all the nits in one line after them, such as "3 nits (wording in `rules.md` and the README), not worth changing", with no locations or fixes. Then, in a separate group, **To confirm by running**, list the guesses from step 3, each as `path:line` - what might happen - the run that settles it. Name each `rules.md` section you checked, say which found nothing, and say which checks couldn't run (the build, a shared file with no copy in Wrap). Say whether `/code-review` ran: its level and what it found, or the step 3 command and its empty output, or that the caller handles it. In **Rules** and **Correctness**, only claim what the diff, a file or a command shows.
 
-End the findings with a verdict line: `Verdict: ready for /close-session.` or `Verdict: fix 1 and 3 first.` (the blocking ones), and `Lean: about -<N> lines possible.` when there are Lean findings. If `/code-review` didn't run and step 3 doesn't allow skipping it, the review isn't finished: the verdict is `Verdict: incomplete, /code-review did not run.`, followed by any blocking findings to fix, and never ready. The one exception is when the user ruled it out.
+End the findings with a verdict line: `Verdict: ready for /close-session.` or `Verdict: fix 1 and 3 first.` (the blocking ones), and `Lean: about -<N> lines possible.` when there are Lean findings. If `/code-review` didn't run and step 3 doesn't allow skipping it, the review isn't finished: the verdict is `Verdict: incomplete, /code-review did not run.`, followed by any blocking findings to fix, and never ready. The exceptions are when the user ruled it out, and when the caller handles it (step 3): then the verdict covers what this review checked.
 
 Then offer to fix the blocking findings, and the Lean ones the user picks. Tests and benchmarks Claude can fix on a yes. Code in `src` and `apps` is the user's: for each finding there, show the current code and its replacement for the user to make, unless they say Claude may change it. Don't offer to fix nits: they get their one line, and a later review doesn't raise them again. Don't offer fixes for the **To confirm by running** group: list its runs. A run of a changed skill tests the copy in the installed plugin, not the branch's, so say that it needs the branch's copy loaded (`claude --plugin-dir`).
 

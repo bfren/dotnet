@@ -1,7 +1,7 @@
 ---
 name: close-session
 description: Check the PR, then merge it if you agree
-when_to_use: Close a work session in a bfren .NET repository before its PR merges - check the branch, CI and review threads against git and GitHub, record the session's major decisions where they belong, make sure the PR body is complete, then ask whether to merge, and after a yes merge the PR and run /sync-repo. Writes no code. Run it once, before merging. Use for "close the session", "wrap up", "end of session", "we're done here", /close-session.
+when_to_use: Use before a PR merges, for "close the session", "wrap up", "end of session", "we're done here", /close-session.
 ---
 
 # Close a work session
@@ -14,10 +14,11 @@ Running this skill is not a request to commit, push, merge or edit the PR (`rule
 
 ## 1. Gather
 
-Work out the PR from this conversation, then check it against git and GitHub rather than trusting earlier messages, which may be out of date. The session's context is large by now and every turn re-reads all of it, so gather everything in ONE Bash call: run this block as it is, with `<pr>` filled in. Name the PR: without a number, `gh` uses whatever branch is checked out. Don't use a plan or todo tool for this skill: each update is another turn.
+Work out the PR from this conversation, then check it against git and GitHub rather than trusting earlier messages, which may be out of date. The session's context is large by now and every turn re-reads all of it, so gather everything in ONE Bash call: run this block as it is, with `<pr>` and `<version>` filled in. `<version>` is the folder of 12 letters and digits in this skill's base directory (`.../dotnet/<version>/skills/close-session`), or `local` if it has none. Name the PR: without a number, `gh` uses whatever branch is checked out. Don't use a plan or todo tool (`update_plan`, `TodoWrite` or any other) for this skill: each update is another turn.
 
 ```bash
 pr=<pr>; git fetch -q   # so origin/<base> below is current
+echo "--- plugin: this copy <version>, main $(git ls-remote https://github.com/bfren/dotnet.git refs/heads/main | cut -c1-12)"
 echo "--- branch"; git branch --show-current; git status -sb | head -5
 echo "--- not pushed"; git log --oneline @{u}.. 2>&1
 gh pr view $pr --json number,url,state,baseRefName,headRefOid,mergeStateStatus,closingIssuesReferences,comments,reviews,body -q '
@@ -36,6 +37,7 @@ echo "--- unresolved threads"; gh api graphql -F owner='{owner}' -F repo='{repo}
 
 Reading the output:
 
+- **Plugin:** if this copy isn't `local` and differs from `main`, this session runs an old copy of the skill, which may leave out a check or a question (bfren/dotnet#136). Tell the user before anything else: `/update-plugin` in bfren/dotnet, then a restart of the session, loads the new one. Then carry on.
 - **Branch:** if the checkout is on another branch, another session may be working in it: don't switch, skip steps 2 and 3, and go to the hand-over in step 4: what is uncommitted or unpushed here isn't this PR's. "no upstream configured" under "not pushed" means the branch was never pushed.
 - **PR:** if it has merged, say that this skill is for before the merge, suggest `/sync-repo`, and stop. If there is no PR yet, say so and offer to open one; on a yes, open it as `rules.md` says ("Issues, branches and PRs") and run the block again with its number, otherwise do step 2 and go to the hand-over in step 4.
 - **Merge state:** `DIRTY` means the PR has conflicts, so it isn't ready to merge. `UNKNOWN` means GitHub hasn't worked it out yet: step 4 checks again.
@@ -60,7 +62,7 @@ If anything was written, check with `git diff` that only comments and docs chang
 
 ## 3. Check the PR body
 
-The PR body is the history of the change, so it must say what changed and why, and have `Closes #<issue>` for every issue the PR finishes. Compare it with the commits step 1 listed and with anything the session changed after the PR was opened. If something is missing or stale, write the corrected body, keeping the rest of it, including its attribution line, as it is. Show the user what changes and ask "shall I update the PR body?"; on a yes, apply it with `gh pr edit <pr> --body-file <file>`; on a no, leave it. Either way, carry on to step 4. Only claim what the commits or a command show. If the PR doesn't finish an issue (step 1), say in the body what is left and ask the user whether to keep its `Closes #<issue>`. If the branch's issue has no `Closes` line, don't accept that, even if the body says `Part of #<issue>`: say what the issue still needs, if anything, and ask the user whether to add the line, moving what is left to a new issue, or leave it out.
+The PR body is the history of the change, so it must be as `rules.md` says ("Issues, branches and PRs"). Compare it with the commits step 1 listed and with anything the session changed after the PR was opened. If something is missing or stale, write the corrected body as it says. Show the user what changes and ask "shall I update the PR body?"; on a yes, apply it with `gh pr edit <pr> --body-file <file>`; on a no, leave it. Either way, carry on to step 4. Only claim what the commits or a command show. If the PR doesn't finish an issue (step 1), say in the body what is left and ask the user whether to keep its `Closes #<issue>`. If the branch's issue has no `Closes` line, don't accept that, even if the body says `Part of #<issue>`: say what the issue still needs, if anything, and ask the user whether to add the line, moving what is left to a new issue, or leave it out.
 
 ## 4. Merge or hand over
 
@@ -108,4 +110,4 @@ for i in {1..12}; do sleep 5; git ls-remote --exit-code --heads origin refs/head
 
 If it never prints `gone`, say so, tell the user to run `/sync-repo` once the branch has gone, and stop.
 
-Then run the `dotnet:sync-repo` skill with the Skill tool and no argument. The yes to the merge covers it. Pass its report on to the user, with anything from the summary they still have to do, such as closing an issue by hand.
+Then run the `dotnet:sync-repo` skill with the Skill tool and no argument. The yes to the merge covers it. Pass its report on to the user, with anything from the summary they still have to do, such as closing an issue by hand. End by suggesting `/clear` before the next task: a new task started in this session re-reads all of this one on every turn (bfren/dotnet#136).
