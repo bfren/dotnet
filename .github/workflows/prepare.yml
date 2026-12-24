@@ -28,11 +28,15 @@ env:
   DOTNET_NOLOGO: true                     # Disable the .NET logo in the console output
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true # Disable the .NET first time experience to skip caching NuGet packages and speed up the build
   DOTNET_CLI_TELEMETRY_OPTOUT: true       # Disable sending .NET CLI telemetry to Microsoft
+  # the input reaches the scripts as a variable, never pasted into the script text, where a quote or $( ) would run as code - #138
+  SOLUTION: ${{ inputs.solution }}
   PACKAGES_DIR: /home/runner/packages
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions: # not left to the caller's default, which may be read and write - #138
+      contents: read
     steps:
     -
       name: Prepare - Checkout Code
@@ -55,29 +59,31 @@ jobs:
     -
       name: Restore
       run: |
-        dotnet restore "${{ inputs.solution }}"
+        dotnet restore "$SOLUTION"
     -
       if: inputs.style
       name: Style
       run: |
-        dotnet format style -v d "${{ inputs.solution }}" \
+        dotnet format style -v d "$SOLUTION" \
           --no-restore \
           --verify-no-changes
     -
       name: Build
       run: |
-        dotnet build "${{ inputs.solution }}" \
+        dotnet build "$SOLUTION" \
           --no-restore \
           --configuration Release
     -
       if: success()
       name: Pack
+      env:
+        VERSION: ${{ steps.version.outputs.contents }} # a variable, so nothing in the Version file can run as code
       run: |
         dotnet pack Pack.csproj \
           --no-build \
           --configuration Release \
-          /p:PackageOutputPath=${{ env.PACKAGES_DIR }} \
-          -p:PackageVersion=${{ steps.version.outputs.contents }}
+          "/p:PackageOutputPath=$PACKAGES_DIR" \
+          "-p:PackageVersion=$VERSION"
     -
       name: Store
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
