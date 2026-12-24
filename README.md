@@ -10,13 +10,13 @@ Reusable GitHub workflows - each repository keeps a small caller file with its o
 | `test.yml` | `solution`*, `name`*, `configuration` (`Debug`), `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style (`--verify-no-changes`), build, test, then `notify.yml` ("Tests Passed" / "Test Failed", skipped when the run is cancelled) |
 | `prepare.yml` | `solution`*, `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style, build `Release`, pack `Pack.csproj`, upload the `nupkgs` artifact |
 | `docker.yml` | `name`*, `dotnet-version`*, `images`*, `platforms` (`linux/amd64`, `linux/arm64`) | builds each image on native runners and, on a release, publishes it to Quay.io and Docker Hub, then `notify.yml` |
-| `workflow-cleanup.yml` | `days` (`60`) | deletes old workflow runs |
+| `workflow-cleanup.yml` | `days` (`60`) | deletes old workflow runs; where the repository's default token is read-only, the calling job needs `permissions: actions: write` |
 
 \* required. `name` is used in the notification title, e.g. `Wrap: success`.
 
-Notifications are sent to ntfy by [`notify.yml` in bfren/bfren](https://github.com/bfren/bfren/blob/main/.github/workflows/notify.yml), which needs an `NTFY_TOKEN` secret in each repository.
+Notifications are sent to ntfy by [`notify.yml` in bfren/bfren](https://github.com/bfren/bfren/blob/main/.github/workflows/notify.yml), which needs an `NTFY_TOKEN` secret in each repository. It is pinned to a commit hash here, so a change to it reaches callers only when the hash is updated in `test.yml` and `docker.yml`.
 
-`test.yml`, `prepare.yml` and `docker.yml` read a `Version` file from the repository root, so the repository needs one; `prepare.yml` also packs `Pack.csproj` with that version.
+`prepare.yml` and `docker.yml` read a `Version` file from the repository root, so the repository needs one; `prepare.yml` also packs `Pack.csproj` with that version.
 
 * `dotnet-versions`: the SDKs to install, one per line. Install only the ones the repository targets, which makes the job quicker.
 * `submodules`: `false`, `true` or `recursive`, passed to `actions/checkout`.
@@ -47,7 +47,7 @@ Inputs: `packages-dir`\*, `nuget-user`\*, `dry-run` (`'true'` logs in without pu
 ```yaml
     steps:
     -
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: nupkgs
         path: ${{ env.PACKAGES_DIR }}
