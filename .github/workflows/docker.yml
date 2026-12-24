@@ -16,7 +16,7 @@ on:
   workflow_call:
     inputs:
       name:
-        description: Project name used in Slack messages, e.g. Mileage
+        description: Project name used in notifications, e.g. Mileage
         type: string
         required: true
       dotnet-version:
@@ -223,7 +223,7 @@ jobs:
   notify:
     needs: [prepare, execute, merge]
     if: always() && github.event_name == 'release' # always(): otherwise a failed job skips this one, and the failure is never sent
-    uses: bfren/dotnet/.github/workflows/notify.yml@main
+    uses: bfren/bfren/.github/workflows/notify.yml@main
     with:
       name: ${{ inputs.name }}
       results: ${{ toJSON(needs.*.result) }}

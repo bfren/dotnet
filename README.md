@@ -10,10 +10,11 @@ Reusable GitHub workflows - each repository keeps a small caller file with its o
 | `test.yml` | `solution`*, `name`*, `configuration` (`Debug`), `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style (`--verify-no-changes`), build, test, then `notify.yml` ("Tests Passed" / "Test Failed", skipped when the run is cancelled) |
 | `prepare.yml` | `solution`*, `dotnet-versions` (8, 9, 10, 11), `submodules` (`false`), `style` (`true`) | restore, style, build `Release`, pack `Pack.csproj`, upload the `nupkgs` artifact |
 | `docker.yml` | `name`*, `dotnet-version`*, `images`*, `platforms` (`linux/amd64`, `linux/arm64`) | builds each image on native runners and, on a release, publishes it to Quay.io and Docker Hub, then `notify.yml` |
-| `notify.yml` | `name`*, `results`* (pass `${{ toJSON(needs.*.result) }}`), `success-message` (`<name> publish succeeded`), `failure-message` (`<name> publish failed`) | sends the failure message if any job failed or was cancelled, otherwise the success message |
 | `workflow-cleanup.yml` | `days` (`60`) | deletes old workflow runs |
 
-\* required. `name` is used for the notification username, e.g. `Wrap (GitHub)`.
+\* required. `name` is used in the notification title, e.g. `Wrap: success`.
+
+Notifications are sent to ntfy by [`notify.yml` in bfren/bfren](https://github.com/bfren/bfren/blob/main/.github/workflows/notify.yml), which needs an `NTFY_TOKEN` secret in each repository. The `notify.yml` here still sends to Slack, and will be deleted (bfren/bfren#1).
 
 `test.yml`, `prepare.yml` and `docker.yml` read a `Version` file from the repository root, so the repository needs one; `prepare.yml` also packs `Pack.csproj` with that version.
 
@@ -36,8 +37,8 @@ jobs:
 ### Publishing to NuGet
 
 NuGet trusted publishing only accepts a login from a workflow file in the package's own repository, so publishing is split:
-`prepare` (shared, builds and uploads the `nupkgs` artifact) → `nuget` (in the repository: downloads `nupkgs`, then the `nuget-push` action) → `notify` (shared).
-The `nuget` job needs `id-token: write` and `packages: write`, and the repository needs `NUGET_USER` and `SLACK_WEBHOOK` secrets.
+`prepare` (shared, builds and uploads the `nupkgs` artifact) → `nuget` (in the repository: downloads `nupkgs`, then the `nuget-push` action) → `notify` (shared, from bfren/bfren).
+The `nuget` job needs `id-token: write` and `packages: write`, and the repository needs `NUGET_USER` and `NTFY_TOKEN` secrets.
 
 The `nuget-push` action is a composite action, so its steps run in the repository's own job and NuGet accepts the login.
 It logs in with `NuGet/login` (pinned to a commit hash) and pushes to NuGet and GitHub Packages.
@@ -71,7 +72,7 @@ Only a published release pushes, and its tag must be `v` and the contents of the
 Each image is tagged with the version, and with `latest` if GitHub marks the release as the latest one. For a fix to an older major version, untick "Set as the latest release" when publishing it.
 
 The app is compiled inside its Dockerfile, which picks the runtime from `TARGETARCH`.
-The repository needs `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `QUAY_TOKEN` and `SLACK_WEBHOOK` secrets. Quay.io logs in as the repository owner, unless there is a `QUAY_USERNAME` secret too.
+The repository needs `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `QUAY_TOKEN` and `NTFY_TOKEN` secrets. Quay.io logs in as the repository owner, unless there is a `QUAY_USERNAME` secret too.
 Quay.io creates a new repository as private, so make it public after the first push.
 
 ```yaml
