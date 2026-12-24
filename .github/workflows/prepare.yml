@@ -41,10 +41,12 @@ jobs:
         submodules: ${{ inputs.submodules }}
     -
       name: Prepare - Read Version
-      uses: bfren/read-file@7a6900c98f6e41a97fd07baa22651b26324fc9fd # v2.0.0
-      with:
-        file: ./Version
       id: version
+      # read in shell, not with bfren/read-file: a Docker action built FROM alpine with no version can't be pinned - #138
+      run: |
+        version=$(tr -d '[:space:]' < Version)
+        [ -n "$version" ] || { echo "::error::The Version file is empty." ; exit 1 ; }
+        echo "contents=$version" >> "$GITHUB_OUTPUT"
     -
       name: Prepare - Setup .NET
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
