@@ -19,7 +19,8 @@ The user typing `/dotnet:task-to-pr` is their explicit request, for this task on
 - write and change code in `src` and `apps`, not only tests and benchmarks;
 - commit every file this task changes, `src` and `apps` included, with Claude as the author;
 - push the task's branch, open its PR and edit its body;
-- post reviews on the PR, reply to its comments and resolve its threads.
+- post reviews on the PR, reply to its comments and resolve its threads;
+- run the review rounds of step 4 without stating their cost first: it is the same every run (bfren/dotnet#132).
 
 Everything else in `rules.md` still holds: never merge, tag or publish, never force-push or push to `main`, stage only files this task changed (no `git add -A`), and ask before deleting files or branches, resetting history or changing CI workflows.
 
@@ -29,7 +30,7 @@ Everything else in `rules.md` still holds: never merge, tag or publish, never fo
 - **An issue number or URL:** `gh issue view <n> --json title,body,comments`. Not `--comments`: it leaves out the body. An issue in another repository's tracker that you have no tool for: ask the user to paste it. Never guess what an issue says.
 - **Plain text, or no argument:** the task is that text plus what the conversation discussed. Find or create its issue as `rules.md` says ("Issues, branches and PRs").
 
-Restate the task in one or two sentences and give the plan in plain words. Say that it includes changing code in `src`, committing, pushing the branch, opening the PR, posting reviews, and replying to and resolving comments on GitHub. Give the cost too: up to 3 review rounds, each one `/code-review` agent on this session's model, if the round covers more than Markdown, and one agent running `dotnet:review`: Opus on low effort for round 1, which reviews the whole PR, then Haiku on high effort for later rounds, which review only what changed since the round before. Wait for the user's go, then carry out the plan. Ask before widening its scope.
+Restate the task in one or two sentences and give the plan in plain words. Don't list what running this skill allows, or give the cost of the review rounds: the user knows both (bfren/dotnet#132). Wait for the user's go, then carry out the plan. Ask before widening its scope.
 
 ## 2. Branch
 
