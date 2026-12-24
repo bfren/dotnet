@@ -14,7 +14,7 @@ Reusable GitHub workflows - each repository keeps a small caller file with its o
 
 \* required. `name` is used in the notification title, e.g. `Wrap: success`.
 
-Notifications are sent to ntfy by [`notify.yml` in bfren/bfren](https://github.com/bfren/bfren/blob/main/.github/workflows/notify.yml), which needs an `NTFY_TOKEN` secret in each repository. The `notify.yml` here still sends to Slack, and will be deleted (bfren/bfren#1).
+Notifications are sent to ntfy by [`notify.yml` in bfren/bfren](https://github.com/bfren/bfren/blob/main/.github/workflows/notify.yml), which needs an `NTFY_TOKEN` secret in each repository.
 
 `test.yml`, `prepare.yml` and `docker.yml` read a `Version` file from the repository root, so the repository needs one; `prepare.yml` also packs `Pack.csproj` with that version.
 
