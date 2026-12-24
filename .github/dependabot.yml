@@ -1,15 +1,17 @@
-# Keep the actions pinned in this repository's workflows and actions up to date - one pull request a week with every
-# update, which changes the commit hash and the version comment together. A release is only proposed once it is 7 days
-# old, so a hijacked release is likely to be found and pulled before it reaches a pull request.
+# Keep the actions pinned in this repository's workflows and actions up to date - checked daily, with every update
+# found that day in one pull request, which changes the commit hash and the version comment together. Someone else's
+# release is only proposed once it is 7 days old, so a hijacked release is likely to be found and pulled before it
+# reaches a pull request. bfren's own actions don't wait, so a fix to one reaches the callers the next day (#138).
 
 version: 2
 updates:
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule:
-      interval: weekly
+      interval: daily
     cooldown:
       default-days: 7
+      exclude: ['bfren/*']
     groups:
       actions:
         patterns: ['*']

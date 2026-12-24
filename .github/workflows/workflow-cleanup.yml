@@ -11,9 +11,11 @@ on:
 jobs:
   delete-workflow-runs:
     runs-on: ubuntu-latest
+    permissions: # all the token needs: a caller that gives less fails at the start, not with a 403 on each run - #138
+      actions: write
     steps:
       - name: Delete old workflow runs
-        uses: bfren/delete-workflow-runs@v2
+        uses: bfren/delete-workflow-runs@0cf693bc9909e5e867ee8f27b813224ba862939c # v2.1.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
