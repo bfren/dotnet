@@ -84,7 +84,7 @@ jobs:
   notify:
     needs: restore-build-test
     if: ${{ !cancelled() }} # runs when tests fail (so the failure is reported) but not when a newer push cancels the run
-    uses: bfren/bfren/.github/workflows/notify.yml@021687c8226cd3feac439c60f41b62f1e569a701 # main
+    uses: bfren/bfren/.github/workflows/notify.yml@021687c8226cd3feac439c60f41b62f1e569a701 # v1.0.0
     with:
       name: ${{ inputs.name }}
       results: ${{ toJSON(needs.*.result) }}

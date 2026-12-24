@@ -223,7 +223,7 @@ jobs:
   notify:
     needs: [prepare, execute, merge]
     if: always() && github.event_name == 'release' # always(): otherwise a failed job skips this one, and the failure is never sent
-    uses: bfren/bfren/.github/workflows/notify.yml@021687c8226cd3feac439c60f41b62f1e569a701 # main
+    uses: bfren/bfren/.github/workflows/notify.yml@021687c8226cd3feac439c60f41b62f1e569a701 # v1.0.0
     with:
       name: ${{ inputs.name }}
       results: ${{ toJSON(needs.*.result) }}
