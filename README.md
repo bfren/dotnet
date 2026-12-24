@@ -109,6 +109,7 @@ This repository is a Claude Code plugin marketplace (`bfren-dotnet`) with one pl
   * `wrap` and `xml-docs` - writing idiomatic Wrap code and XML doc comments.
   * `chat` (`/dotnet:chat [topic]`) - talks something through without changing anything until you clearly say to go ahead. Only you can start it. It is an instruction, not a lock: unlike plan mode, nothing blocks an edit.
   * `commit` (`/dotnet:commit`) - sorts uncommitted changes into batches with commit messages, stages one batch at a time for you to commit, then pushes the branch and opens its PR or updates the open one.
+  * `commit-close` (`/dotnet:commit-close`) - runs `commit` then `close-session` in one go: once you agree the batches it commits them, pushes, opens or updates the PR, does the `close-session` checks, merges the PR if they pass and runs `sync-repo`. Only you can start it.
   * `review` (`/dotnet:review`) - reviews a branch against `rules.md` and runs `/code-review`, whenever you choose.
   * `task-to-pr` (`/dotnet:task-to-pr`) - takes a task to a reviewed PR: branch, code, commits, PR, then review rounds by a fresh agent (Opus first, then Haiku on the fixes only) whose comments get fixed, answered and resolved. Running it is permission to change `src`, commit and push, but it never merges.
   * `close-session` (`/close-session`) - run once before merging: checks CI and the PR body, and records major decisions, but writes no code. Then asks whether to merge the PR, and after a yes merges it and runs `sync-repo`.
