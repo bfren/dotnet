@@ -38,7 +38,8 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true       # Disable sending .NET CLI telemetry to Microsoft
   # inputs reach the scripts as variables, never pasted into the script text, where a quote or $( ) would run as code - #138
   SOLUTION: ${{ inputs.solution }}
-  CONFIGURATION: ${{ inputs.configuration }}
+  # not named CONFIGURATION, which MSBuild reads as the Configuration property in every step, including restore and format
+  BUILD_CONFIGURATION: ${{ inputs.configuration }}
 
 jobs:
   restore-build-test:
@@ -72,7 +73,7 @@ jobs:
       run: |
         dotnet build "$SOLUTION" \
           --no-restore \
-          --configuration "$CONFIGURATION"
+          --configuration "$BUILD_CONFIGURATION"
     -
       name: Test
       run: |
@@ -80,7 +81,7 @@ jobs:
           --solution "$SOLUTION" \
           --no-restore \
           --no-build \
-          --configuration "$CONFIGURATION"
+          --configuration "$BUILD_CONFIGURATION"
   notify:
     needs: restore-build-test
     if: ${{ !cancelled() }} # runs when tests fail (so the failure is reported) but not when a newer push cancels the run
