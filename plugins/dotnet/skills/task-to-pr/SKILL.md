@@ -45,7 +45,7 @@ Work in the current checkout, following `rules.md` ("Issues, branches and PRs"),
 
 - Implement the task, following `rules.md`: a bug fix starts with a failing test, a feature gets its tests, `///` comments through the `xml-docs` skill, Wrap code through the `wrap` skill.
 - Build with `-warnaserror` and run the tests as `rules.md` says ("Building and testing"). Gate on the exit codes, and fix everything they report.
-- Commit in the batches the `commit` skill describes (code, then tests, then docs), each message in the `rules.md` form ending with ` - #<issue>`, staging files by name. Make every commit, here and in step 4, with `git commit --author='Claude <noreply@anthropic.com>'`: without it, git makes the user the author. Then push with `git push -u origin HEAD`.
+- Commit in the batches the `commit` skill describes (code, then tests, then docs), each message in the `rules.md` form ending with ` - #<issue>`, staging files by name. Make every commit, here and in step 4, with `git commit --author='Claude <noreply@anthropic.com>'`: without it, git makes the user the author. Then push with `git push -u origin HEAD`. If a commit or push fails, stop and tell the user: a locked signing key needs them at the computer, and signing is never turned off to get past it.
 - Write the body to a file in the scratchpad and open the PR with `gh pr create --base main --head <branch> --title "<title>" --body-file <file>`. The body is as `rules.md` says ("Issues, branches and PRs"), and also says how it was tested.
 - Never leave `Closes #<issue>` out on your own judgement. If the PR won't finish the issue, say what is left and ask the user before opening it: keep `Closes` and move what is left to a new issue, or write `Part of #<issue>` instead.
 
@@ -138,7 +138,7 @@ Nobody has checked a `/code-review` finding yet, so check it before deciding: op
 
 Then, in this order:
 
-1. Build and test as in step 3, commit (` - #<issue>`, saying the change answers the review, as the `commit` skill does), push. Normal commits, never a force-push, so comments stay on their lines.
+1. Build and test as in step 3, commit (` - #<issue>`, saying the change answers the review, as the `commit` skill does), push. Normal commits, never a force-push, so comments stay on their lines. Before going on to 2 and 3, or editing the PR body, run `git rev-parse HEAD` and `gh pr view <n> --json headRefOid` as commands of their own and check that both give the new commit: a script that carries on after a failed commit tells the PR about a fix that isn't there (bfren/dotnet#144).
 2. Answer EVERY item on GitHub, except those waiting for the user's answer, in plain English. A `/code-review` finding has no thread to answer: if you fixed it, say so in a PR comment; if you rejected it, only add it to the decisions list.
    - fixed: `Fixed in <short sha>: <what changed>.`
    - false positive or intended: the reason in one or two sentences.
