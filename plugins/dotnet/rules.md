@@ -117,4 +117,6 @@ Usually the user writes the code in `src` and `apps`, and Claude writes tests an
 
 Ask first before deleting files or branches, resetting history, force-pushing, changing CI workflows, or pushing to `main`.
 
+Never open, search or print a file with `secrets` in its name, and keep them out of wildcards such as `*.json`: they hold real credentials.
+
 Another repository's checkout, such as `../wrap`, is read-only unless the user says otherwise: other sessions may be working in it. Read its files, or its merged code with `git -C ../wrap show origin/main:<path>`. Don't switch its branch, pull, stash, reset, commit or write files there.
