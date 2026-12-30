@@ -112,7 +112,7 @@ Start one new agent for the issue with the Agent tool: `subagent_type: "general-
 > 3. The agreed plan: `<plan for this issue>`
 > 4. Decisions already made, which you must keep to: `<the decisions comment, or "none">`
 > 5. Change files only. Don't commit, stage, stash, switch branch, push, or write anything to GitHub: the caller does all of that. Don't start other agents.
-> 6. Build with `-warnaserror` and run the tests as the rules say, and fix everything they report. Never skip or weaken a test to make it pass.
+> 6. Build with `-warnaserror` and run the tests as the rules say, and fix everything they report. Build in Debug only: never run a Release build or `dotnet pack`, which can push a package to the local NuGet feed. Never skip or weaken a test to make it pass.
 > 7. If the work would contradict, add to or leave out part of the issue, the plan or a decision, if the issue can be read in two ways, or if you need to delete a file or change a CI workflow the plan doesn't name: stop, and answer with `QUESTION:`, the choices and which you recommend. Don't guess. You will get the answer and carry on.
 > 8. When done, answer with: each file changed and why, the small choices you made, the build and test commands with their results, and anything you found that is outside this issue (don't fix it).
 
