@@ -138,7 +138,7 @@ Nobody has checked a `/code-review` finding yet, so check it before deciding: op
 
 Then, in this order:
 
-1. Build and test as in step 3, commit (` - #<issue>`, saying the change answers the review, as the `commit` skill does), push. Normal commits, never a force-push, so comments stay on their lines. Before going on to 2 and 3, or editing the PR body, run `git rev-parse HEAD` and `gh pr view <n> --json headRefOid` as commands of their own and check that both give the new commit: a script that carries on after a failed commit tells the PR about a fix that isn't there (bfren/dotnet#144).
+1. Build and test as in step 3, commit (` - #<issue>`, saying the change answers the review, as the `commit` skill does), push. Normal commits, never a force-push, so comments stay on their lines. Before going on to 2 and 3, or editing the PR body, run `git rev-parse HEAD` and `gh pr view <n> --json headRefOid` as commands of their own. Both must give the same SHA, and not the one this round reviewed: after a failed commit they still match, on the old commit, and the PR would be told about a fix that isn't there (bfren/dotnet#144). If only GitHub's is old, wait a few seconds and look once more. If it is still wrong, stop as step 3 says.
 2. Answer EVERY item on GitHub, except those waiting for the user's answer, in plain English. A `/code-review` finding has no thread to answer: if you fixed it, say so in a PR comment; if you rejected it, only add it to the decisions list.
    - fixed: `Fixed in <short sha>: <what changed>.`
    - false positive or intended: the reason in one or two sentences.
