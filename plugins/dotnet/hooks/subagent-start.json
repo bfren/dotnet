@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SubagentStart",
+    "additionalContext": "bfren .NET rule for every agent: files with `secrets` in their name, such as `jeebsconfig-secrets.json`, hold real credentials and sit beside ordinary config files, ignored by git. They are never opened, searched or printed. A shell wildcard such as `cat *.json` or a recursive `grep` would print them too, so config files are read by their full names, or listed first with `git ls-files`."
+  }
+}

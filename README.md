@@ -105,6 +105,7 @@ jobs:
 This repository is a Claude Code plugin marketplace (`bfren-dotnet`) with one plugin, `dotnet` (`plugins/dotnet`):
 
 * `rules.md` - the conventions shared by every .NET repository (build and test, style, layout, Wrap, functional C#, culture, XML doc comments, tests, issues, branches and PRs, and where to record why). A `SessionStart` hook loads it into every session, so it also holds in cloud sessions and on a new machine. Each repository's `CLAUDE.md` keeps only its own sections. Claude Code cuts hook output over about 10,000 characters to a 2KB preview, so `rules-length.yml` fails CI when the file is over 9,800 bytes.
+* `hooks/` - the hooks. `SessionStart` loads `rules.md`. Sub-agents, `/code-review`'s included, aren't given that, so `SubagentStart` gives each one the text in `subagent-start.json`: never open or print secrets files (#144).
 * `skills/` - shared skills, each described in its `SKILL.md`:
   * `wrap` and `xml-docs` - writing idiomatic Wrap code and XML doc comments.
   * `chat` (`/dotnet:chat [topic]`) - talks something through without changing anything until you clearly say to go ahead. Only you can start it. It is an instruction, not a lock: unlike plan mode, nothing blocks an edit.
