@@ -12,12 +12,24 @@
 			"path": "../wrap"
 		},
 		{
+			"name": "Wrap (v1)",
+			"path": "../wrap.v1"
+		},
+		{
 			"name": "Merlin",
 			"path": "../merlin"
 		},
 		{
 			"name": "Rqlite",
 			"path": "../rqlite"
+		},
+		{
+			"name": "Rqlite (v1)",
+			"path": "../rqlite.v1"
+		},
+		{
+			"name": "Jeebs (v9)",
+			"path": "../jeebs/v9"
 		},
 		{
 			"name": "Jeebs (v10)",
