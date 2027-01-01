@@ -2,27 +2,28 @@
 
 The rules for the logos and README banners of my projects, so that they look like one family. They don't cover websites or app screens.
 
-`build.py` makes the files for [Wrap](https://github.com/bfren/wrap) and the banner for [Rivendell](https://github.com/bfren/rivendell). [Merlin](https://github.com/bfren/merlin)'s were drawn first, by hand, and are what these rules are taken from.
+`build.py` makes the files for [Wrap](https://github.com/bfren/wrap) and [Rnd](https://github.com/bfren/rnd), and the banner for [Rivendell](https://github.com/bfren/rivendell). [Merlin](https://github.com/bfren/merlin)'s were drawn first, by hand, and are what these rules are taken from.
 
 ## Logo
 
 - **Tile:** a 512px square with 112px corners, filled with the project's background colour.
 - **Mark:** a few bold, flat shapes that say what the project does. No gradients, outlines, photographs or lettering.
-- **Accent:** one amber or orange part, which the eye goes to first: Merlin's eye and beak, Wrap's value, Rivendell's dot.
+- **Dot:** one round amber or orange dot, which links the logos. It is in a different place in each, so that no two look alike: Merlin's eye, the centre in Wrap, low down in Rivendell, and the upper left in Rnd.
 - **Small sizes:** it must be clear at 32px and recognisable at 16px, because `logo.png` is also the NuGet icon. Look at both before choosing a design.
 - **Vector:** the SVG is the source, and never holds an embedded image.
 
 ## Colours
 
-Cream `#f4efe6` and amber `#ffb52e` are shared. Each project has its own dark background, and a softer colour for its tagline.
+Cream `#f4efe6` is shared. The dot is amber `#ffb52e` on a dark colour and orange `#cf7417` on a pale one, where amber would wash out. Each project has its own dark background, and a softer colour for its tagline.
 
-| Project | Background | Second colour | Accent | Tagline |
+| Project | Background | Second colour | Dot | Tagline |
 |---|---|---|---|---|
 | Merlin | `#2a0a5e` | `#8f76d6` | `#ffb52e` | `#b9a6e6` |
 | Wrap | `#0b2a4a` | `#6fa3d8` | `#ffb52e` | `#a9c8e8` |
 | Rivendell | `#123f42` | `#dcebe7` | `#cf7417` | `#a9cfc7` |
+| Rnd | `#5a1136` | `#f07f9f` | `#ffb52e` | `#f2b3c4` |
 
-A new project needs a background that can't be mistaken for one of these. Rivendell is older than the shared colours, so it keeps its own orange, and a near-white `#f4f8f6` in place of cream.
+A new project needs a background that can't be mistaken for one of these. Rivendell is older than the shared colours, so it has a near-white `#f4f8f6` in place of cream, and its logo for dark pages has a lighter orange, `#f2a64c`.
 
 ## Banner
 
@@ -33,7 +34,7 @@ A new project needs a background that can't be mistaken for one of these. Rivend
 | Name | Outfit Bold | 150px | 450 | 176 |
 | Tagline | Outfit Regular | 40px | 456 | 236 |
 
-- The art is centred at about 258 from the left. It can run off the top or bottom edge, as Merlin and Rivendell do.
+- The art is centred at about 258 from the left. It can run off the top or bottom edge, as Merlin, Rivendell and Rnd do.
 - Line up what you see, not the numbers: Wrap's name starts at 457.3, because a W begins closer to its edge than an M.
 - If a letter's tail touches the tagline, shorten the tail and leave the lines where they are, as for the p in Wrap.
 - The tagline is a few words saying what the project is, with no full stop.

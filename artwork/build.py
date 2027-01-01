@@ -25,6 +25,18 @@ RIVER = (
     '<path fill="#dcebe7" d="M58 4C58 22 48.5 29 45.5 41C41.5 57 22 64 22 92H74C74 66 54 59 54 44C54 31 67 26 67 4Z"/>'
     '<circle fill="#cf7417" cx="48.5" cy="76" r="10.5"/>'
 )
+CONFETTI = (
+    f'<circle cx="178" cy="182" r="80" fill="{AMBER}"/>'
+    f'<rect x="-85" y="-31" width="170" height="62" rx="31" transform="translate(378 164) rotate(-64)" fill="{CREAM}"/>'
+    '<rect x="-56" y="-56" width="112" height="112" rx="20" transform="translate(330 338) rotate(16)" fill="#f07f9f"/>'
+    f'<rect x="-74" y="-31" width="148" height="62" rx="31" transform="translate(150 378) rotate(42)" fill="{CREAM}"/>'
+)
+FALLING = (  # more confetti for Rnd's banner, some of it running off the edges
+    '<rect x="-48" y="-18" width="96" height="36" rx="18" transform="translate(96 30) rotate(-30)" fill="#f07f9f"/>'
+    f'<rect x="-30" y="-30" width="60" height="60" rx="11" transform="translate(238 2) rotate(20)" fill="{CREAM}"/>'
+    f'<rect x="-48" y="-18" width="96" height="36" rx="18" transform="translate(268 312) rotate(-24)" fill="{CREAM}"/>'
+    '<rect x="-28" y="-28" width="56" height="56" rx="10" transform="translate(84 262) rotate(-16)" fill="#f07f9f"/>'
+)
 PROJECTS = {
     "wrap": {
         "name": "Wrap", "tagline": "Functional monads for .NET", "label": "Wrap: functional monads for .NET",
@@ -40,6 +52,11 @@ PROJECTS = {
         "label": "Rivendell: self-hosted DNS, published safely",
         "background": "#123f42", "title": "#f4f8f6", "soft": "#a9cfc7",
         "art": f'<g transform="translate(84 -14.55) scale(3.6364)">{RIVER}</g>',
+    },
+    "rnd": {
+        "name": "Rnd", "tagline": "Secure random values for .NET", "label": "Rnd: secure random values for .NET",
+        "background": "#5a1136", "title": CREAM, "soft": "#f2b3c4",
+        "mark": CONFETTI, "art": f'{FALLING}<g transform="translate(114 16) scale(.5625)">{CONFETTI}</g>',
     },
 }
 
