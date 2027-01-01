@@ -1,0 +1,4 @@
+# personal Claude Code files: only the shared settings and skills are tracked
+.claude/*
+!.claude/settings.json
+!.claude/skills/
