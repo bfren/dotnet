@@ -38,7 +38,7 @@ A new project needs a background that can't be mistaken for one of these. Rivend
 | Name | Outfit Bold | 150px | 450 | 176 |
 | Tagline | Outfit Regular | 40px | 456 | 236 |
 
-- The art is centred at about 258 from the left. It can run off the top or bottom edge, as Merlin, Rivendell and Rnd do.
+- The art is centred at about 258 from the left. It runs off at least one edge. If the mark doesn't do that by itself, add something that says more about the project, and leave the logo as it is: Rqlite's rows carry on to the left, Rnd has more confetti, Wrap has a second pair of chevrons round the first, and Jeebs has a trail. Anything that isn't part of the mark's own pattern is in a faint colour.
 - Line up what you see, not the numbers: Wrap's name starts at 457.3, because a W begins closer to its edge than an M.
 - If a letter's tail touches the tagline, shorten the tail and leave the lines where they are, as for the p in Wrap and the q in Rqlite.
 - The tagline is a few words saying what the project is, with no full stop.
@@ -49,7 +49,7 @@ A new project needs a background that can't be mistaken for one of these. Rivend
 GitHub shows this when somebody shares a link to the repository. It is as well as the banner, not in place of it: it is taller, and isn't in the README.
 
 - 1280x640 with square corners, because the site showing it may crop or round it.
-- The same art, 1.6 to 2 times the size, with the name at 150px on a baseline of 342 and the tagline at 42px on 404. Jeebs's tagline is too long for that, so it is 36px. Both start 120px further right than in the banner.
+- The same art, 1.4 to 2 times the size, with the name at 150px on a baseline of 342 and the tagline at 42px on 404. Jeebs's tagline is too long for that, so it is 36px. Both start 120px further right than in the banner.
 - GitHub doesn't read it from the repository. Upload `preview.png` in Settings, under "Social preview", and again whenever it changes.
 
 ## Files

@@ -62,6 +62,16 @@ ROCKET = (  # built from the other logos: Wrap's chevron, Rnd's pink and strips,
     f'<path fill="none" stroke="{CREAM}" stroke-width="46" d="M128 262L112 362M384 262L400 362"/>'
     f'<circle cx="256" cy="394" r="104" fill="#2b2d36"/><circle cx="256" cy="394" r="84" fill="{AMBER}"/></g>'
 )
+# What the banners add to the marks, so that each runs off an edge, as Merlin's and Rivendell's art does
+OUTER = (  # Wrap: a fainter pair round the first, as one type wraps another
+    '<path fill="none" stroke="#1b4a78" stroke-width="35" stroke-linecap="round" stroke-linejoin="round" '
+    'd="M227 -76L86 160L227 396M289 -76L430 160L289 396"/>'
+)
+LONG_ROWS = ROWS.replace('x="82"', 'x="-300"').replace('width="310"', 'width="692"')  # Rqlite: the table carries on
+TRAIL = (  # Jeebs: faint streaks behind the rocket, in line with it
+    '<path fill="none" stroke="#4b4f60" stroke-width="28" stroke-linecap="round" '
+    'd="M74 184L-20 278M112 228L-20 360M142 281L40 383M182 324L140 366"/>'
+)
 PROJECTS = {
     # Merlin's logo files are drawn by hand, in its artwork, so there is no mark here
     "merlin": {
@@ -72,7 +82,8 @@ PROJECTS = {
     "wrap": {
         "name": "Wrap", "tagline": "Functional monads for .NET", "label": "Wrap: functional monads for .NET",
         "background": "#0b2a4a", "title": CREAM, "soft": "#a9c8e8",
-        "mark": WRAP, "art": f'<g transform="translate(114 16) scale(.5625)">{WRAP}</g>', "preview": "translate(-159 48) scale(1.7)",
+        "mark": WRAP, "art": f'{OUTER}<g transform="translate(114 16) scale(.5625)">{WRAP}</g>',
+        "preview": "translate(-61 96) scale(1.4)",
         "x": 457.3,  # a W starts closer to its edge than an M or R, so move it to line up
         "kern": {"Wr": -25, "ra": -5},
         "tails": {"p": -140},  # shortens the p, which would touch the tagline
@@ -94,7 +105,7 @@ PROJECTS = {
         "name": "Rqlite", "tagline": "Unofficial rqlite client for .NET",
         "label": "Rqlite: unofficial rqlite client for .NET",
         "background": RUST, "title": CREAM, "soft": "#f0bd9f",
-        "mark": ROWS, "art": f'<g transform="translate(110 16) scale(.5625)">{ROWS}</g>',
+        "mark": ROWS, "art": f'<g transform="translate(110 16) scale(.5625)">{LONG_ROWS}</g>',
         "preview": "translate(-164 48) scale(1.7)",
         "tails": {"q": -140},  # shortens the q, which would touch the tagline
     },
@@ -102,7 +113,7 @@ PROJECTS = {
         "name": "Jeebs", "tagline": "Rapid application development for .NET",
         "label": "Jeebs: rapid application development for .NET",
         "background": "#2b2d36", "title": CREAM, "soft": "#bcc1d1",
-        "mark": ROCKET, "art": f'<g transform="translate(90 -8) scale(.656)">{ROCKET}</g>',
+        "mark": ROCKET, "art": f'{TRAIL}<g transform="translate(90 -8) scale(.656)">{ROCKET}</g>',
         "preview": "translate(-164 48) scale(1.7)",
         "x": 457.5,  # the J's hook begins before its edge
         "preview_tagline": 36,  # smaller, because it is too long to fit at 42
