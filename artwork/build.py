@@ -167,8 +167,8 @@ def svg(width, height, label, body):
 
 
 def banner(p):
-    title, _ = text("Bold", p["name"], p.get("x", 450), 176, 150, kern=p.get("kern", {}), tails=p.get("tails", {}))
-    tagline, _ = text("Regular", p["tagline"], 456, 236, 40)
+    title, _ = text("Bold", p["name"], p.get("x", 450), 182, 150, kern=p.get("kern", {}), tails=p.get("tails", {}))
+    tagline, _ = text("Regular", p["tagline"], 456, 242, 40)
     return svg(1280, 320, p["label"],
                '<defs><clipPath id="b"><rect width="1280" height="320" rx="32"/></clipPath></defs>'
                f'<g clip-path="url(#b)"><rect width="1280" height="320" fill="{p["background"]}"/>{p["art"]}'

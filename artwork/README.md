@@ -37,8 +37,8 @@ A new project needs a background that can't be mistaken for one of these. Rivend
 
 | | Font | Size | Starts at | Baseline |
 |---|---|---|---|---|
-| Name | Outfit Bold | 150px | 450 | 176 |
-| Tagline | Outfit Regular | 40px | 456 | 236 |
+| Name | Outfit Bold | 150px | 450 | 182 |
+| Tagline | Outfit Regular | 40px | 456 | 242 |
 
 - The art is centred at about 258 from the left. It runs off at least one edge. If the mark doesn't do that by itself, add something that says more about the project, and leave the logo as it is: Rqlite's rows carry on to the left, Rnd has more confetti, Wrap has a second pair of chevrons round the first, Jeebs has a trail, and Rivendell has trees on the banks. Anything that isn't part of the mark's own pattern is in a faint colour.
 - Line up what you see, not the numbers: Wrap's name starts at 457.3, because a W begins closer to its edge than an M.
