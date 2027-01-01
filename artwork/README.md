@@ -2,16 +2,17 @@
 
 The rules for the logos and README banners of my projects, so that they look like one family. They don't cover websites or app screens.
 
-`build.py` makes the files for [Wrap](https://github.com/bfren/wrap), [Rnd](https://github.com/bfren/rnd) and [Rqlite](https://github.com/bfren/rqlite), and the banners and preview images for [Rivendell](https://github.com/bfren/rivendell) and [Merlin](https://github.com/bfren/merlin), whose logos were drawn by hand. Merlin's came first, and is what these rules are taken from.
+`build.py` makes the files for [Wrap](https://github.com/bfren/wrap), [Rnd](https://github.com/bfren/rnd), [Rqlite](https://github.com/bfren/rqlite) and [Jeebs](https://github.com/bfren/jeebs), and the banners and preview images for [Rivendell](https://github.com/bfren/rivendell) and [Merlin](https://github.com/bfren/merlin), whose logos were drawn by hand. Merlin's came first, and is what these rules are taken from.
 
 ## Logo
 
 - **Tile:** a 512px square with 112px corners, filled with the project's background colour.
 - **Mark:** a few bold, flat shapes that say what the project does. No gradients, outlines, photographs or lettering.
-- **Dot:** one round amber or orange dot, which links the logos. It is in a different place in each, so that no two look alike: Merlin's eye, the centre in Wrap, low down in Rivendell, the upper left in Rnd, and the right in Rqlite.
+- **Dot:** one round amber or orange dot, which links the logos. It is in a different place in each, so that no two look alike: Merlin's eye, the centre in Wrap, low down in Rivendell, the upper left in Rnd, the right in Rqlite, and the lower left in Jeebs.
 - **Small sizes:** it must be clear at 32px and recognisable at 16px, because `logo.png` is also the NuGet icon. Look at both before choosing a design.
 - **Vector:** the SVG is the source, and never holds an embedded image.
 - **Other people's names:** if the project is named after somebody else's, keep away from their logo's shape and colour, and say "unofficial" in the tagline, as Rqlite does.
+- **Borrowing:** only Jeebs is built from the other logos, because it is the one that brings the libraries together. Its chevron is Wrap's, its pink and its strips are Rnd's, and the gap round its dot is Rqlite's. If one of those changes, change Jeebs to match.
 
 ## Colours
 
@@ -24,6 +25,7 @@ Cream `#f4efe6` is shared. The dot is amber `#ffb52e` on a dark colour and orang
 | Rivendell | `#123f42` | `#dcebe7` | `#cf7417` | `#a9cfc7` |
 | Rnd | `#5a1136` | `#f07f9f` | `#ffb52e` | `#f2b3c4` |
 | Rqlite | `#6b2d0c` | `#e08a5b` | `#ffb52e` | `#f0bd9f` |
+| Jeebs | `#2b2d36` | `#f07f9f`, `#6fa3d8` | `#ffb52e` | `#bcc1d1` |
 
 A new project needs a background that can't be mistaken for one of these. Rivendell is older than the shared colours, so it has a near-white `#f4f8f6` in place of cream, and its logo for dark pages has a lighter orange, `#f2a64c`.
 
@@ -47,7 +49,7 @@ A new project needs a background that can't be mistaken for one of these. Rivend
 GitHub shows this when somebody shares a link to the repository. It is as well as the banner, not in place of it: it is taller, and isn't in the README.
 
 - 1280x640 with square corners, because the site showing it may crop or round it.
-- The same art, 1.6 to 2 times the size, with the name at 150px on a baseline of 342 and the tagline at 42px on 404. Both start 120px further right than in the banner.
+- The same art, 1.6 to 2 times the size, with the name at 150px on a baseline of 342 and the tagline at 42px on 404. Jeebs's tagline is too long for that, so it is 36px. Both start 120px further right than in the banner.
 - GitHub doesn't read it from the repository. Upload `preview.png` in Settings, under "Social preview", and again whenever it changes.
 
 ## Files

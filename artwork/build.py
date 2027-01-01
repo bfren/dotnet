@@ -55,6 +55,13 @@ ROWS = (  # the circle in the background colour leaves a gap round the dot
     f'<rect x="82" y="336" width="310" height="76" rx="38" fill="{CREAM}"/>'
     f'<circle cx="350" cy="256" r="117" fill="{RUST}"/><circle cx="350" cy="256" r="95" fill="{AMBER}"/>'
 )
+ROCKET = (  # built from the other logos: Wrap's chevron, Rnd's pink and strips, and the gap round Rqlite's dot
+    '<g transform="translate(12 -8) rotate(45 256 256) translate(0 -2)" stroke-linecap="round" stroke-linejoin="round">'
+    '<path fill="none" stroke="#6fa3d8" stroke-width="54" d="M132 166.4L256 92L380 166.4"/>'
+    '<path fill="#f07f9f" stroke="#f07f9f" stroke-width="20" d="M256 158.5L330 202.9V384H182V202.9Z"/>'
+    f'<path fill="none" stroke="{CREAM}" stroke-width="46" d="M128 262L112 362M384 262L400 362"/>'
+    f'<circle cx="256" cy="394" r="104" fill="#2b2d36"/><circle cx="256" cy="394" r="84" fill="{AMBER}"/></g>'
+)
 PROJECTS = {
     # Merlin's logo files are drawn by hand, in its artwork, so there is no mark here
     "merlin": {
@@ -90,6 +97,15 @@ PROJECTS = {
         "mark": ROWS, "art": f'<g transform="translate(110 16) scale(.5625)">{ROWS}</g>',
         "preview": "translate(-164 48) scale(1.7)",
         "tails": {"q": -140},  # shortens the q, which would touch the tagline
+    },
+    "jeebs": {
+        "name": "Jeebs", "tagline": "Rapid application development for .NET",
+        "label": "Jeebs: rapid application development for .NET",
+        "background": "#2b2d36", "title": CREAM, "soft": "#bcc1d1",
+        "mark": ROCKET, "art": f'<g transform="translate(90 -8) scale(.656)">{ROCKET}</g>',
+        "preview": "translate(-164 48) scale(1.7)",
+        "x": 457.5,  # the J's hook begins before its edge
+        "preview_tagline": 36,  # smaller, because it is too long to fit at 42
     },
 }
 
@@ -137,7 +153,7 @@ def banner(p):
 
 def preview(p):
     title, _ = text("Bold", p["name"], 570 + p.get("x", 450) - 450, 342, 150, kern=p.get("kern", {}), tails=p.get("tails", {}))
-    tagline, _ = text("Regular", p["tagline"], 576, 404, 42)
+    tagline, _ = text("Regular", p["tagline"], 576, 404, p.get("preview_tagline", 42))
     return svg(1280, 640, p["label"],
                f'<rect width="1280" height="640" fill="{p["background"]}"/><g transform="{p["preview"]}">{p["art"]}</g>'
                f'<path fill="{p["title"]}" d="{title}"/><path fill="{p["soft"]}" d="{tagline}"/>')
