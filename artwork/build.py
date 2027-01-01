@@ -69,9 +69,9 @@ OUTER = (  # Wrap: a fainter pair round the first, as one type wraps another
     'd="M227 -76L86 160L227 396M289 -76L430 160L289 396"/>'
 )
 LONG_ROWS = ROWS.replace('x="82"', 'x="-300"').replace('width="310"', 'width="692"')  # Rqlite: the table carries on
-TRAIL = (  # Jeebs: faint streaks behind the rocket, in line with it
-    '<path fill="none" stroke="#66653a" stroke-width="28" stroke-linecap="round" '
-    'd="M74 184L-20 278M112 228L-20 360M142 281L40 383M182 324L140 366"/>'
+TRAIL = (  # Jeebs: faint streaks that fan out behind the rocket. The outer two are in line with its fins
+    '<path fill="none" stroke="#66653a" stroke-width="44" stroke-linecap="round" '
+    'd="M97.6 452L25.9 900M197.8 520L176.9 900M314.2 520L335.1 900M414.4 452L486.1 900"/>'
 )
 def pines(*trees):
     """Rivendell: faint trees on the banks, which make the river a valley. Each is the middle, foot and height."""
@@ -125,7 +125,8 @@ PROJECTS = {
         "name": "Jeebs", "tagline": "Rapid application development for .NET",
         "label": "Jeebs: rapid application development for .NET",
         "background": "#434220", "title": CREAM, "soft": "#d8d6ae",
-        "mark": ROCKET, "art": f'{TRAIL}<g transform="translate(90 -8) scale(.656)">{ROCKET}</g>',
+        "mark": ROCKET, "art": f'<g transform="translate(90 -8) scale(.656)"><g transform="translate(12 -8) rotate(45 256 256) translate(0 -2)">{TRAIL}</g>'
+               f'{ROCKET}</g>',
         "preview": "translate(-164 48) scale(1.7)",
         "x": 457.5,  # the J's hook begins before its edge
         "preview_tagline": 36,  # smaller, because it is too long to fit at 42
