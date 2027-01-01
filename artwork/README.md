@@ -2,13 +2,13 @@
 
 The rules for the logos and README banners of my projects, so that they look like one family. They don't cover websites or app screens.
 
-`build.py` makes the files for [Wrap](https://github.com/bfren/wrap), [Rnd](https://github.com/bfren/rnd), [Rqlite](https://github.com/bfren/rqlite) and [Jeebs](https://github.com/bfren/jeebs), and the banners and preview images for [Rivendell](https://github.com/bfren/rivendell) and [Merlin](https://github.com/bfren/merlin), whose logos were drawn by hand. Merlin's came first, and is what these rules are taken from.
+`build.py` makes the files for [Wrap](https://github.com/bfren/wrap), [Rnd](https://github.com/bfren/rnd), [Rqlite](https://github.com/bfren/rqlite), [Jeebs](https://github.com/bfren/jeebs) and [Rivendell](https://github.com/bfren/rivendell), except for the two copies inside Rivendell's app (`Logo.plume` and `favicon.svg`). For [Merlin](https://github.com/bfren/merlin) it makes only the banner and preview image, because Merlin's logo was drawn by hand. That came first, and is what these rules are taken from.
 
 ## Logo
 
 - **Tile:** a 512px square with 112px corners, filled with the project's background colour.
 - **Mark:** a few bold, flat shapes that say what the project does. No gradients, outlines, photographs or lettering.
-- **Dot:** one round amber or orange dot, which links the logos. It is in a different place in each, so that no two look alike: Merlin's eye, the centre in Wrap, low down in Rivendell, the upper left in Rnd, the right in Rqlite, and the lower left in Jeebs.
+- **Dot:** one round amber dot, which links the logos. It is in a different place in each, so that no two look alike: Merlin's eye, the centre in Wrap, low down in Rivendell, the upper left in Rnd, the right in Rqlite, and the lower left in Jeebs.
 - **Small sizes:** it must be clear at 32px and recognisable at 16px, because `logo.png` is also the NuGet icon. Look at both before choosing a design.
 - **Vector:** the SVG is the source, and never holds an embedded image.
 - **Other people's names:** if the project is named after somebody else's, keep away from their logo's shape and colour, and say "unofficial" in the tagline, as Rqlite does.
@@ -16,7 +16,7 @@ The rules for the logos and README banners of my projects, so that they look lik
 
 ## Colours
 
-Cream `#f4efe6` is shared. The dot is amber `#ffb52e` on a dark colour and orange `#cf7417` on a pale one, where amber would wash out. Each project has its own dark background, and a softer colour for its tagline.
+Cream `#f4efe6` is shared. The dot is always amber `#ffb52e`. On something pale, where amber would wash out, put a ring of the background colour round it, as in Rivendell. Each project has its own dark background, and a softer colour for its tagline.
 
 | Project | Background | Second colour | Dot | Tagline |
 |---|---|---|---|---|
@@ -25,11 +25,11 @@ Cream `#f4efe6` is shared. The dot is amber `#ffb52e` on a dark colour and orang
 | Rqlite | `#6b2d0c` | `#e08a5b` | `#ffb52e` | `#f0bd9f` |
 | Merlin | `#2a0a5e` | `#8f76d6` | `#ffb52e` | `#b9a6e6` |
 | Jeebs | `#434220` | `#f07f9f`, `#6fa3d8` | `#ffb52e` | `#d8d6ae` |
-| Rivendell | `#123f42` | `#dcebe7` | `#cf7417` | `#a9cfc7` |
+| Rivendell | `#123f42` | `#dcebe7` | `#ffb52e` | `#a9cfc7` |
 
 This is also the order to show them in: each comes after the projects it uses, and similar backgrounds are kept apart.
 
-A new project needs a background that can't be mistaken for one of these. Rivendell is older than the shared colours, so it has a near-white `#f4f8f6` in place of cream, and its logo for dark pages has a lighter orange, `#f2a64c`.
+A new project needs a background that can't be mistaken for one of these. Rivendell is older than the shared colours, so it has a near-white `#f4f8f6` in place of cream. Its river shows the page behind it, so its logos come in `light`, `dark`, `black` and `white` versions, and only `light` needs the ring.
 
 ## Banner
 

@@ -33,9 +33,10 @@ MERLIN = (
     f'<circle cx="326" cy="204" r="42" fill="{AMBER}"/><circle cx="330" cy="204" r="29" fill="#2a0a5e"/>'
     f'<circle cx="341" cy="193" r="8" fill="{CREAM}"/>'
 )
-RIVER = (
-    '<path fill="#dcebe7" d="M58 4C58 22 48.5 29 45.5 41C41.5 57 22 64 22 92H74C74 66 54 59 54 44C54 31 67 26 67 4Z"/>'
-    '<circle fill="#cf7417" cx="48.5" cy="76" r="10.5"/>'
+RIVER = (  # the dot is the same distance from both banks and the foot, and the ring is as wide as the space round it
+    '<path fill="#dcebe7" d="M58 4C58 22 48.5 29 45.5 41C41.5 57 23.25 64 23.25 92H72.75C72.75 66 54 59 54 44'
+    'C54 31 67 26 67 4Z"/><circle fill="#123f42" cx="47.48" cy="73.6" r="15.25"/>'
+    f'<circle fill="{AMBER}" cx="47.48" cy="73.6" r="12"/>'
 )
 CONFETTI = (
     f'<circle cx="178" cy="182" r="80" fill="{AMBER}"/>'
@@ -98,7 +99,7 @@ PROJECTS = {
         "kern": {"Wr": -25, "ra": -5},
         "tails": {"p": -140},  # shortens the p, which would touch the tagline
     },
-    # Rivendell's logo files are drawn by hand, in its docs/logo, so there is no mark here
+    # Rivendell's river shows the page behind it, so its logos differ for light and dark pages: see river_logos
     "rivendell": {
         "name": "Rivendell", "tagline": "Self-hosted DNS, published safely",
         "label": "Rivendell: self-hosted DNS, published safely",
@@ -195,6 +196,25 @@ def logos(p):
     }
 
 
+def river_logos(p):
+    """Rivendell's square mark and its logo with the name, in the four versions that it needs."""
+    banks = ('<path d="M58 4C58 22 48.5 29 45.5 41C41.5 57 23.25 64 23.25 92A19.25 19.25 0 0 1 4 72.75V23.25'
+             'A19.25 19.25 0 0 1 23.25 4Z"/><path d="M67 4C67 26 54 31 54 44C54 59 72.75 66 72.75 92'
+             'A19.25 19.25 0 0 0 92 72.75V23.25A19.25 19.25 0 0 0 72.75 4Z"/>')
+    name, end = text("SemiBold", p["name"], 600, 392, 400, track=-8)
+    files = {}
+    # only a light page needs the ring, which keeps the amber off a pale river
+    for page, ink, dot, ring in (("light", "#123f42", AMBER, True), ("dark", "#dcebe7", AMBER, False),
+                                 ("black", "#111111", "#111111", False), ("white", "#ffffff", "#ffffff", False)):
+        gap = '<circle cx="47.48" cy="73.6" r="15.25"/>' if ring else ""
+        mark = f'{banks}{gap}<circle fill="{dot}" cx="47.48" cy="73.6" r="12"/>'
+        files[f"mark-{page}"] = svg(88, 88, p["name"], f'<g fill="{ink}" transform="translate(-4 -4)">{mark}</g>')
+        files[f"logo-{page}"] = svg(round(end) + 20, 512, p["name"],
+                                    f'<g fill="{ink}"><g transform="scale({512 / 88:.4f}) translate(-4 -4)">{mark}</g>'
+                                    f'<path d="{name}"/></g>')
+    return files
+
+
 def main(project, folder):
     p, out = PROJECTS[project], Path(folder)
     out.mkdir(parents=True, exist_ok=True)
@@ -202,7 +222,7 @@ def main(project, folder):
     def png(source, height, name):
         subprocess.run(["rsvg-convert", "-h", str(height), out / f"{source}.svg", "-o", out / f"{name}.png"], check=True)
 
-    files = {"banner": banner(p), "preview": preview(p)} | (logos(p) if "mark" in p else {})
+    files = {"banner": banner(p), "preview": preview(p)} | (logos(p) if "mark" in p else {}) | (river_logos(p) if project == "rivendell" else {})
     for name, content in files.items():
         (out / f"{name}.svg").write_text(content, encoding="utf-8", newline="\n")
     png("banner", 320, "banner")
