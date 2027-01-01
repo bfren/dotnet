@@ -72,6 +72,15 @@ TRAIL = (  # Jeebs: faint streaks behind the rocket, in line with it
     '<path fill="none" stroke="#4b4f60" stroke-width="28" stroke-linecap="round" '
     'd="M74 184L-20 278M112 228L-20 360M142 281L40 383M182 324L140 366"/>'
 )
+def pines(*trees):
+    """Rivendell: faint trees on the banks, which make the river a valley. Each is the middle, foot and height."""
+    return "".join(
+        f'<path fill="#1f5a5c" stroke="#1f5a5c" stroke-width="{h * .07:.0f}" stroke-linejoin="round" '
+        f'd="M{x} {y - h}L{x + h * .25:.0f} {y - h * .45:.0f}H{x - h * .25:.0f}Z'
+        f'M{x} {y - h * .72:.0f}L{x + h * .34:.0f} {y}H{x - h * .34:.0f}Z"/>' for x, y, h in trees)
+
+
+RIVER_IN_PREVIEW = f'<g transform="translate(-38 -29.1) scale(7.2728)">{RIVER}</g>'
 PROJECTS = {
     # Merlin's logo files are drawn by hand, in its artwork, so there is no mark here
     "merlin": {
@@ -93,7 +102,9 @@ PROJECTS = {
         "name": "Rivendell", "tagline": "Self-hosted DNS, published safely",
         "label": "Rivendell: self-hosted DNS, published safely",
         "background": "#123f42", "title": "#f4f8f6", "soft": "#a9cfc7",
-        "art": f'<g transform="translate(84 -14.55) scale(3.6364)">{RIVER}</g>', "preview": "translate(-236 0) scale(2)",
+        "art": f'{pines((28, 330, 110), (102, 332, 160), (398, 330, 88))}'
+               f'<g transform="translate(84 -14.55) scale(3.6364)">{RIVER}</g>',
+        "preview_art": pines((48, 652, 270), (566, 650, 176), (668, 650, 120)) + RIVER_IN_PREVIEW,
     },
     "rnd": {
         "name": "Rnd", "tagline": "Secure random values for .NET", "label": "Rnd: secure random values for .NET",
@@ -163,10 +174,11 @@ def banner(p):
 
 
 def preview(p):
+    art = p.get("preview_art") or f'<g transform="{p["preview"]}">{p["art"]}</g>'
     title, _ = text("Bold", p["name"], 570 + p.get("x", 450) - 450, 342, 150, kern=p.get("kern", {}), tails=p.get("tails", {}))
     tagline, _ = text("Regular", p["tagline"], 576, 404, p.get("preview_tagline", 42))
     return svg(1280, 640, p["label"],
-               f'<rect width="1280" height="640" fill="{p["background"]}"/><g transform="{p["preview"]}">{p["art"]}</g>'
+               f'<rect width="1280" height="640" fill="{p["background"]}"/>{art}'
                f'<path fill="{p["title"]}" d="{title}"/><path fill="{p["soft"]}" d="{tagline}"/>')
 
 

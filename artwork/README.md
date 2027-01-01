@@ -38,7 +38,7 @@ A new project needs a background that can't be mistaken for one of these. Rivend
 | Name | Outfit Bold | 150px | 450 | 176 |
 | Tagline | Outfit Regular | 40px | 456 | 236 |
 
-- The art is centred at about 258 from the left. It runs off at least one edge. If the mark doesn't do that by itself, add something that says more about the project, and leave the logo as it is: Rqlite's rows carry on to the left, Rnd has more confetti, Wrap has a second pair of chevrons round the first, and Jeebs has a trail. Anything that isn't part of the mark's own pattern is in a faint colour.
+- The art is centred at about 258 from the left. It runs off at least one edge. If the mark doesn't do that by itself, add something that says more about the project, and leave the logo as it is: Rqlite's rows carry on to the left, Rnd has more confetti, Wrap has a second pair of chevrons round the first, Jeebs has a trail, and Rivendell has trees on the banks. Anything that isn't part of the mark's own pattern is in a faint colour.
 - Line up what you see, not the numbers: Wrap's name starts at 457.3, because a W begins closer to its edge than an M.
 - If a letter's tail touches the tagline, shorten the tail and leave the lines where they are, as for the p in Wrap and the q in Rqlite.
 - The tagline is a few words saying what the project is, with no full stop.
