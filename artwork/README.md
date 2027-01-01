@@ -12,7 +12,7 @@ The rules for the logos and README banners of my projects, so that they look lik
 - **Small sizes:** it must be clear at 32px and recognisable at 16px, because `logo.png` is also the NuGet icon. Look at both before choosing a design.
 - **Vector:** the SVG is the source, and never holds an embedded image.
 - **Other people's names:** if the project is named after somebody else's, keep away from their logo's shape and colour, and say "unofficial" in the tagline, as Rqlite does.
-- **Borrowing:** only Jeebs is built from the other logos, because it is the one that brings the libraries together. Its chevron is Wrap's, its pink and its strips are Rnd's, and the gap round its dot is Rqlite's. If one of those changes, change Jeebs to match.
+- **Borrowing:** only Jeebs is built from the other logos, because it is the one that brings the libraries together. Its chevron is Wrap's, its pink and its strips are Rnd's, and the gap round its dot is Rqlite's. Its blue and pink must be exactly theirs, so never brighten them to suit the background. If one of those logos changes, change Jeebs to match.
 
 ## Colours
 
@@ -25,7 +25,7 @@ Cream `#f4efe6` is shared. The dot is amber `#ffb52e` on a dark colour and orang
 | Rivendell | `#123f42` | `#dcebe7` | `#cf7417` | `#a9cfc7` |
 | Rnd | `#5a1136` | `#f07f9f` | `#ffb52e` | `#f2b3c4` |
 | Rqlite | `#6b2d0c` | `#e08a5b` | `#ffb52e` | `#f0bd9f` |
-| Jeebs | `#2b2d36` | `#f07f9f`, `#6fa3d8` | `#ffb52e` | `#bcc1d1` |
+| Jeebs | `#434220` | `#f07f9f`, `#6fa3d8` | `#ffb52e` | `#d8d6ae` |
 
 A new project needs a background that can't be mistaken for one of these. Rivendell is older than the shared colours, so it has a near-white `#f4f8f6` in place of cream, and its logo for dark pages has a lighter orange, `#f2a64c`.
 

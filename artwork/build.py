@@ -14,12 +14,13 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 CREAM, AMBER = "#f4efe6", "#ffb52e"
+BLUE, PINK = "#6fa3d8", "#f07f9f"  # Wrap's and Rnd's, which Jeebs borrows, so they must stay the same in all three
 
 # mark: drawn on the 512px tile. art: what the banner shows, placed on its 1280x320.
 # preview: how far to move and enlarge the art for the preview image, which is 1280x640.
 WRAP = (
     '<g fill="none" stroke-width="62" stroke-linecap="round" stroke-linejoin="round">'
-    f'<path stroke="{CREAM}" d="M172 106L82 256L172 406"/><path stroke="#6fa3d8" d="M340 106L430 256L340 406"/></g>'
+    f'<path stroke="{CREAM}" d="M172 106L82 256L172 406"/><path stroke="{BLUE}" d="M340 106L430 256L340 406"/></g>'
     f'<circle cx="256" cy="256" r="68" fill="{AMBER}"/>'
 )
 MERLIN = (
@@ -39,14 +40,14 @@ RIVER = (
 CONFETTI = (
     f'<circle cx="178" cy="182" r="80" fill="{AMBER}"/>'
     f'<rect x="-85" y="-31" width="170" height="62" rx="31" transform="translate(378 164) rotate(-64)" fill="{CREAM}"/>'
-    '<rect x="-56" y="-56" width="112" height="112" rx="20" transform="translate(330 338) rotate(16)" fill="#f07f9f"/>'
+    f'<rect x="-56" y="-56" width="112" height="112" rx="20" transform="translate(330 338) rotate(16)" fill="{PINK}"/>'
     f'<rect x="-74" y="-31" width="148" height="62" rx="31" transform="translate(150 378) rotate(42)" fill="{CREAM}"/>'
 )
 FALLING = (  # more confetti for Rnd's banner, some of it running off the edges
-    '<rect x="-48" y="-18" width="96" height="36" rx="18" transform="translate(96 30) rotate(-30)" fill="#f07f9f"/>'
+    f'<rect x="-48" y="-18" width="96" height="36" rx="18" transform="translate(96 30) rotate(-30)" fill="{PINK}"/>'
     f'<rect x="-30" y="-30" width="60" height="60" rx="11" transform="translate(238 2) rotate(20)" fill="{CREAM}"/>'
     f'<rect x="-48" y="-18" width="96" height="36" rx="18" transform="translate(268 312) rotate(-24)" fill="{CREAM}"/>'
-    '<rect x="-28" y="-28" width="56" height="56" rx="10" transform="translate(84 262) rotate(-16)" fill="#f07f9f"/>'
+    f'<rect x="-28" y="-28" width="56" height="56" rx="10" transform="translate(84 262) rotate(-16)" fill="{PINK}"/>'
 )
 RUST = "#6b2d0c"
 ROWS = (  # the circle in the background colour leaves a gap round the dot
@@ -57,10 +58,10 @@ ROWS = (  # the circle in the background colour leaves a gap round the dot
 )
 ROCKET = (  # built from the other logos: Wrap's chevron, Rnd's pink and strips, and the gap round Rqlite's dot
     '<g transform="translate(12 -8) rotate(45 256 256) translate(0 -2)" stroke-linecap="round" stroke-linejoin="round">'
-    '<path fill="none" stroke="#6fa3d8" stroke-width="54" d="M132 166.4L256 92L380 166.4"/>'
-    '<path fill="#f07f9f" stroke="#f07f9f" stroke-width="20" d="M256 158.5L330 202.9V384H182V202.9Z"/>'
+    f'<path fill="none" stroke="{BLUE}" stroke-width="54" d="M132 166.4L256 92L380 166.4"/>'
+    f'<path fill="{PINK}" stroke="{PINK}" stroke-width="20" d="M256 158.5L330 202.9V384H182V202.9Z"/>'
     f'<path fill="none" stroke="{CREAM}" stroke-width="46" d="M128 262L112 362M384 262L400 362"/>'
-    f'<circle cx="256" cy="394" r="104" fill="#2b2d36"/><circle cx="256" cy="394" r="84" fill="{AMBER}"/></g>'
+    f'<circle cx="256" cy="394" r="104" fill="#434220"/><circle cx="256" cy="394" r="84" fill="{AMBER}"/></g>'
 )
 # What the banners add to the marks, so that each runs off an edge, as Merlin's and Rivendell's art does
 OUTER = (  # Wrap: a fainter pair round the first, as one type wraps another
@@ -69,7 +70,7 @@ OUTER = (  # Wrap: a fainter pair round the first, as one type wraps another
 )
 LONG_ROWS = ROWS.replace('x="82"', 'x="-300"').replace('width="310"', 'width="692"')  # Rqlite: the table carries on
 TRAIL = (  # Jeebs: faint streaks behind the rocket, in line with it
-    '<path fill="none" stroke="#4b4f60" stroke-width="28" stroke-linecap="round" '
+    '<path fill="none" stroke="#66653a" stroke-width="28" stroke-linecap="round" '
     'd="M74 184L-20 278M112 228L-20 360M142 281L40 383M182 324L140 366"/>'
 )
 def pines(*trees):
@@ -123,7 +124,7 @@ PROJECTS = {
     "jeebs": {
         "name": "Jeebs", "tagline": "Rapid application development for .NET",
         "label": "Jeebs: rapid application development for .NET",
-        "background": "#2b2d36", "title": CREAM, "soft": "#bcc1d1",
+        "background": "#434220", "title": CREAM, "soft": "#d8d6ae",
         "mark": ROCKET, "art": f'{TRAIL}<g transform="translate(90 -8) scale(.656)">{ROCKET}</g>',
         "preview": "translate(-164 48) scale(1.7)",
         "x": 457.5,  # the J's hook begins before its edge
