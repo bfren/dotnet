@@ -1,0 +1,125 @@
+"""Builds the logo files and README banners. README.md beside this has the rules they follow.
+
+    python artwork/build.py <project> <output folder>
+
+Needs fonttools (pip install fonttools), rsvg-convert (librsvg) and, for JPEGs, ImageMagick.
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+CREAM, AMBER = "#f4efe6", "#ffb52e"
+
+# mark: drawn on the 512px tile. art: what the banner shows, placed on its 1280x320.
+WRAP = (
+    '<g fill="none" stroke-width="62" stroke-linecap="round" stroke-linejoin="round">'
+    f'<path stroke="{CREAM}" d="M172 106L82 256L172 406"/><path stroke="#6fa3d8" d="M340 106L430 256L340 406"/></g>'
+    f'<circle cx="256" cy="256" r="68" fill="{AMBER}"/>'
+)
+RIVER = (
+    '<path fill="#dcebe7" d="M58 4C58 22 48.5 29 45.5 41C41.5 57 22 64 22 92H74C74 66 54 59 54 44C54 31 67 26 67 4Z"/>'
+    '<circle fill="#cf7417" cx="48.5" cy="76" r="10.5"/>'
+)
+PROJECTS = {
+    "wrap": {
+        "name": "Wrap", "tagline": "Functional monads for .NET", "label": "Wrap: functional monads for .NET",
+        "background": "#0b2a4a", "title": CREAM, "soft": "#a9c8e8",
+        "mark": WRAP, "art": f'<g transform="translate(114 16) scale(.5625)">{WRAP}</g>',
+        "x": 457.3,  # a W starts closer to its edge than an M or R, so move it to line up
+        "kern": {"Wr": -25, "ra": -5},
+        "tails": {"p": -140},  # shortens the p, which would touch the tagline
+    },
+    # Rivendell's logo files are drawn by hand, in its docs/logo, so there is no mark here
+    "rivendell": {
+        "name": "Rivendell", "tagline": "Self-hosted DNS, published safely",
+        "label": "Rivendell: self-hosted DNS, published safely",
+        "background": "#123f42", "title": "#f4f8f6", "soft": "#a9cfc7",
+        "art": f'<g transform="translate(84 -14.55) scale(3.6364)">{RIVER}</g>',
+    },
+}
+
+
+class RaiseTail:
+    """Passes a glyph on to another pen, with nothing lower than `lowest`."""
+
+    def __init__(self, pen, lowest):
+        self.pen, self.lowest = pen, lowest
+
+    def __getattr__(self, name):
+        draw = getattr(self.pen, name)
+        return lambda *points: draw(*[(x, max(y, self.lowest)) for x, y in points])
+
+
+def text(weight, words, x, y, size, track=0, kern={}, tails={}):
+    """Turns words into the outline of their letters, so an SVG needs no font. Returns it and where it ends."""
+    font = TTFont(Path(__file__).parent / "fonts" / f"Outfit-{weight}.ttf")
+    glyphs, names = font.getGlyphSet(), font.getBestCmap()
+    scale, path = size / font["head"].unitsPerEm, []
+    for i, letter in enumerate(words):
+        glyph = names[ord(letter)]
+        svg = SVGPathPen(glyphs, ntos=lambda n: f"{n:.1f}".rstrip("0").rstrip("."))
+        shape = DecomposingRecordingPen(glyphs)
+        glyphs[glyph].draw(shape)
+        shape.replay(RaiseTail(TransformPen(svg, (scale, 0, 0, -scale, x, y)), tails.get(letter, -9999)))
+        path.append(svg.getCommands())
+        x += (font["hmtx"][glyph][0] + track + kern.get(words[i:i + 2], 0)) * scale
+    return "".join(path), x
+
+
+def svg(width, height, label, body):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" '
+            f'aria-label="{label}">{body}</svg>\n')
+
+
+def banner(p):
+    title, _ = text("Bold", p["name"], p.get("x", 450), 176, 150, kern=p.get("kern", {}), tails=p.get("tails", {}))
+    tagline, _ = text("Regular", p["tagline"], 456, 236, 40)
+    return svg(1280, 320, p["label"],
+               '<defs><clipPath id="b"><rect width="1280" height="320" rx="32"/></clipPath></defs>'
+               f'<g clip-path="url(#b)"><rect width="1280" height="320" fill="{p["background"]}"/>{p["art"]}'
+               f'<path fill="{p["title"]}" d="{title}"/><path fill="{p["soft"]}" d="{tagline}"/></g>')
+
+
+def logos(p):
+    tile = f'<rect width="512" height="512" rx="112" fill="{p["background"]}"/>{p["mark"]}'
+    name, end = text("SemiBold", p["name"], 600, 392, 400, track=-8, kern=p.get("kern", {}))
+    width = round(end) + 20
+    return {
+        "logo": svg(512, 512, p["name"], tile),
+        "logo-name": svg(width, 512, p["name"], f'{tile}<path fill="{p["background"]}" d="{name}"/>'),
+        "logo-name-dark": svg(width, 512, p["name"], f'{tile}<path fill="{CREAM}" d="{name}"/>'),
+    }
+
+
+def main(project, folder):
+    p, out = PROJECTS[project], Path(folder)
+    out.mkdir(parents=True, exist_ok=True)
+
+    def png(source, height, name):
+        subprocess.run(["rsvg-convert", "-h", str(height), out / f"{source}.svg", "-o", out / f"{name}.png"], check=True)
+
+    files = {"banner": banner(p)} | (logos(p) if "mark" in p else {})
+    for name, content in files.items():
+        (out / f"{name}.svg").write_text(content, encoding="utf-8", newline="\n")
+    png("banner", 320, "banner")
+    if "mark" not in p:
+        return
+    for name, height in {"logo": 540, "logo@2x": 1080, "logo-64x64": 64, "logo-32x32": 32}.items():
+        png("logo", height, name)
+    for name in ("logo-name", "logo-name-dark"):
+        png(name, 447, name)
+        png(name, 894, f"{name}@2x")
+    for name in ("logo", "logo@2x", "logo-name", "logo-name@2x"):
+        subprocess.run(["convert", out / f"{name}.png", "-background", "white", "-flatten", "-quality", "92",
+                        out / f"{name}.jpg"], check=True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] not in PROJECTS:
+        sys.exit(f"{__doc__}\nProjects: {', '.join(PROJECTS)}")
+    main(*sys.argv[1:])

@@ -144,6 +144,10 @@ Repository admins can bypass it.
 
 Import it in each repository: Settings → Rules → Rulesets → New ruleset → Import a ruleset.
 
+## Artwork
+
+[`artwork`](artwork/README.md) has the rules for my projects' logos and README banners, and the script that builds them.
+
 ## Dependabot
 
 `.github/dependabot.yml` keeps the actions used in this repository's workflows and the `nuget-push` action up to date: one grouped pull request a week, and only for releases at least 7 days old.
