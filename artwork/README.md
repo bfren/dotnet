@@ -2,15 +2,16 @@
 
 The rules for the logos and README banners of my projects, so that they look like one family. They don't cover websites or app screens.
 
-`build.py` makes the files for [Wrap](https://github.com/bfren/wrap) and [Rnd](https://github.com/bfren/rnd), and the banners and preview images for [Rivendell](https://github.com/bfren/rivendell) and [Merlin](https://github.com/bfren/merlin), whose logos were drawn by hand. Merlin's came first, and is what these rules are taken from.
+`build.py` makes the files for [Wrap](https://github.com/bfren/wrap), [Rnd](https://github.com/bfren/rnd) and [Rqlite](https://github.com/bfren/rqlite), and the banners and preview images for [Rivendell](https://github.com/bfren/rivendell) and [Merlin](https://github.com/bfren/merlin), whose logos were drawn by hand. Merlin's came first, and is what these rules are taken from.
 
 ## Logo
 
 - **Tile:** a 512px square with 112px corners, filled with the project's background colour.
 - **Mark:** a few bold, flat shapes that say what the project does. No gradients, outlines, photographs or lettering.
-- **Dot:** one round amber or orange dot, which links the logos. It is in a different place in each, so that no two look alike: Merlin's eye, the centre in Wrap, low down in Rivendell, and the upper left in Rnd.
+- **Dot:** one round amber or orange dot, which links the logos. It is in a different place in each, so that no two look alike: Merlin's eye, the centre in Wrap, low down in Rivendell, the upper left in Rnd, and the right in Rqlite.
 - **Small sizes:** it must be clear at 32px and recognisable at 16px, because `logo.png` is also the NuGet icon. Look at both before choosing a design.
 - **Vector:** the SVG is the source, and never holds an embedded image.
+- **Other people's names:** if the project is named after somebody else's, keep away from their logo's shape and colour, and say "unofficial" in the tagline, as Rqlite does.
 
 ## Colours
 
@@ -22,6 +23,7 @@ Cream `#f4efe6` is shared. The dot is amber `#ffb52e` on a dark colour and orang
 | Wrap | `#0b2a4a` | `#6fa3d8` | `#ffb52e` | `#a9c8e8` |
 | Rivendell | `#123f42` | `#dcebe7` | `#cf7417` | `#a9cfc7` |
 | Rnd | `#5a1136` | `#f07f9f` | `#ffb52e` | `#f2b3c4` |
+| Rqlite | `#6b2d0c` | `#e08a5b` | `#ffb52e` | `#f0bd9f` |
 
 A new project needs a background that can't be mistaken for one of these. Rivendell is older than the shared colours, so it has a near-white `#f4f8f6` in place of cream, and its logo for dark pages has a lighter orange, `#f2a64c`.
 
@@ -36,7 +38,7 @@ A new project needs a background that can't be mistaken for one of these. Rivend
 
 - The art is centred at about 258 from the left. It can run off the top or bottom edge, as Merlin, Rivendell and Rnd do.
 - Line up what you see, not the numbers: Wrap's name starts at 457.3, because a W begins closer to its edge than an M.
-- If a letter's tail touches the tagline, shorten the tail and leave the lines where they are, as for the p in Wrap.
+- If a letter's tail touches the tagline, shorten the tail and leave the lines where they are, as for the p in Wrap and the q in Rqlite.
 - The tagline is a few words saying what the project is, with no full stop.
 - Put it at the top of the README, under a plain text title. Use a full link if NuGet shows the README too.
 

@@ -48,6 +48,13 @@ FALLING = (  # more confetti for Rnd's banner, some of it running off the edges
     f'<rect x="-48" y="-18" width="96" height="36" rx="18" transform="translate(268 312) rotate(-24)" fill="{CREAM}"/>'
     '<rect x="-28" y="-28" width="56" height="56" rx="10" transform="translate(84 262) rotate(-16)" fill="#f07f9f"/>'
 )
+RUST = "#6b2d0c"
+ROWS = (  # the circle in the background colour leaves a gap round the dot
+    f'<rect x="82" y="100" width="310" height="76" rx="38" fill="{CREAM}"/>'
+    '<rect x="82" y="218" width="310" height="76" rx="38" fill="#e08a5b"/>'
+    f'<rect x="82" y="336" width="310" height="76" rx="38" fill="{CREAM}"/>'
+    f'<circle cx="350" cy="256" r="117" fill="{RUST}"/><circle cx="350" cy="256" r="95" fill="{AMBER}"/>'
+)
 PROJECTS = {
     # Merlin's logo files are drawn by hand, in its artwork, so there is no mark here
     "merlin": {
@@ -75,6 +82,14 @@ PROJECTS = {
         "background": "#5a1136", "title": CREAM, "soft": "#f2b3c4",
         "mark": CONFETTI, "art": f'{FALLING}<g transform="translate(114 16) scale(.5625)">{CONFETTI}</g>',
         "preview": "translate(-212 0) scale(2)",
+    },
+    "rqlite": {
+        "name": "Rqlite", "tagline": "Unofficial rqlite client for .NET",
+        "label": "Rqlite: unofficial rqlite client for .NET",
+        "background": RUST, "title": CREAM, "soft": "#f0bd9f",
+        "mark": ROWS, "art": f'<g transform="translate(110 16) scale(.5625)">{ROWS}</g>',
+        "preview": "translate(-164 48) scale(1.7)",
+        "tails": {"q": -140},  # shortens the q, which would touch the tagline
     },
 }
 
