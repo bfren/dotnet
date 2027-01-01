@@ -1,4 +1,4 @@
-"""Builds the logo files and README banners. README.md beside this has the rules they follow.
+"""Builds the logo files, README banners and preview images. README.md beside this has the rules they follow.
 
     python artwork/build.py <project> <output folder>
 
@@ -16,10 +16,21 @@ from fontTools.ttLib import TTFont
 CREAM, AMBER = "#f4efe6", "#ffb52e"
 
 # mark: drawn on the 512px tile. art: what the banner shows, placed on its 1280x320.
+# preview: how far to move and enlarge the art for the preview image, which is 1280x640.
 WRAP = (
     '<g fill="none" stroke-width="62" stroke-linecap="round" stroke-linejoin="round">'
     f'<path stroke="{CREAM}" d="M172 106L82 256L172 406"/><path stroke="#6fa3d8" d="M340 106L430 256L340 406"/></g>'
     f'<circle cx="256" cy="256" r="68" fill="{AMBER}"/>'
+)
+MERLIN = (
+    f'<path fill="{CREAM}" d="M160 520C190 460 212 396 204 330C196 270 206 216 262 180C300 156 350 146 412 160L404 252'
+    'C384 268 376 290 384 326C396 384 424 440 430 520Z"/>'
+    '<path fill="#8f76d6" d="M60 520C64 400 84 330 96 256C112 146 184 84 276 84C340 84 388 112 410 160'
+    'C350 150 300 156 262 180C206 216 196 270 204 330C212 396 190 460 170 520Z"/>'
+    '<path fill="#2a0a5e" d="M288 236C318 250 346 246 366 232C352 268 340 296 338 344C312 322 294 282 288 236Z"/>'
+    f'<path fill="{AMBER}" d="M408 160C446 168 468 200 462 262C450 242 432 238 403 252C390 222 392 188 408 160Z"/>'
+    f'<circle cx="326" cy="204" r="42" fill="{AMBER}"/><circle cx="330" cy="204" r="29" fill="#2a0a5e"/>'
+    f'<circle cx="341" cy="193" r="8" fill="{CREAM}"/>'
 )
 RIVER = (
     '<path fill="#dcebe7" d="M58 4C58 22 48.5 29 45.5 41C41.5 57 22 64 22 92H74C74 66 54 59 54 44C54 31 67 26 67 4Z"/>'
@@ -38,10 +49,16 @@ FALLING = (  # more confetti for Rnd's banner, some of it running off the edges
     '<rect x="-28" y="-28" width="56" height="56" rx="10" transform="translate(84 262) rotate(-16)" fill="#f07f9f"/>'
 )
 PROJECTS = {
+    # Merlin's logo files are drawn by hand, in its artwork, so there is no mark here
+    "merlin": {
+        "name": "Merlin", "tagline": "A small web framework for .NET", "label": "Merlin: a small web framework for .NET",
+        "background": "#2a0a5e", "title": CREAM, "soft": "#b9a6e6",
+        "art": f'<g transform="translate(70 -38) scale(.72)">{MERLIN}</g>', "preview": "translate(-134 128) scale(1.6)",
+    },
     "wrap": {
         "name": "Wrap", "tagline": "Functional monads for .NET", "label": "Wrap: functional monads for .NET",
         "background": "#0b2a4a", "title": CREAM, "soft": "#a9c8e8",
-        "mark": WRAP, "art": f'<g transform="translate(114 16) scale(.5625)">{WRAP}</g>',
+        "mark": WRAP, "art": f'<g transform="translate(114 16) scale(.5625)">{WRAP}</g>', "preview": "translate(-159 48) scale(1.7)",
         "x": 457.3,  # a W starts closer to its edge than an M or R, so move it to line up
         "kern": {"Wr": -25, "ra": -5},
         "tails": {"p": -140},  # shortens the p, which would touch the tagline
@@ -51,12 +68,13 @@ PROJECTS = {
         "name": "Rivendell", "tagline": "Self-hosted DNS, published safely",
         "label": "Rivendell: self-hosted DNS, published safely",
         "background": "#123f42", "title": "#f4f8f6", "soft": "#a9cfc7",
-        "art": f'<g transform="translate(84 -14.55) scale(3.6364)">{RIVER}</g>',
+        "art": f'<g transform="translate(84 -14.55) scale(3.6364)">{RIVER}</g>', "preview": "translate(-236 0) scale(2)",
     },
     "rnd": {
         "name": "Rnd", "tagline": "Secure random values for .NET", "label": "Rnd: secure random values for .NET",
         "background": "#5a1136", "title": CREAM, "soft": "#f2b3c4",
         "mark": CONFETTI, "art": f'{FALLING}<g transform="translate(114 16) scale(.5625)">{CONFETTI}</g>',
+        "preview": "translate(-212 0) scale(2)",
     },
 }
 
@@ -102,6 +120,14 @@ def banner(p):
                f'<path fill="{p["title"]}" d="{title}"/><path fill="{p["soft"]}" d="{tagline}"/></g>')
 
 
+def preview(p):
+    title, _ = text("Bold", p["name"], 570 + p.get("x", 450) - 450, 342, 150, kern=p.get("kern", {}), tails=p.get("tails", {}))
+    tagline, _ = text("Regular", p["tagline"], 576, 404, 42)
+    return svg(1280, 640, p["label"],
+               f'<rect width="1280" height="640" fill="{p["background"]}"/><g transform="{p["preview"]}">{p["art"]}</g>'
+               f'<path fill="{p["title"]}" d="{title}"/><path fill="{p["soft"]}" d="{tagline}"/>')
+
+
 def logos(p):
     tile = f'<rect width="512" height="512" rx="112" fill="{p["background"]}"/>{p["mark"]}'
     name, end = text("SemiBold", p["name"], 600, 392, 400, track=-8, kern=p.get("kern", {}))
@@ -120,10 +146,11 @@ def main(project, folder):
     def png(source, height, name):
         subprocess.run(["rsvg-convert", "-h", str(height), out / f"{source}.svg", "-o", out / f"{name}.png"], check=True)
 
-    files = {"banner": banner(p)} | (logos(p) if "mark" in p else {})
+    files = {"banner": banner(p), "preview": preview(p)} | (logos(p) if "mark" in p else {})
     for name, content in files.items():
         (out / f"{name}.svg").write_text(content, encoding="utf-8", newline="\n")
     png("banner", 320, "banner")
+    png("preview", 640, "preview")
     if "mark" not in p:
         return
     for name, height in {"logo": 540, "logo@2x": 1080, "logo-64x64": 64, "logo-32x32": 32}.items():

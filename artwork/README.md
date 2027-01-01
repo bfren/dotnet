@@ -2,7 +2,7 @@
 
 The rules for the logos and README banners of my projects, so that they look like one family. They don't cover websites or app screens.
 
-`build.py` makes the files for [Wrap](https://github.com/bfren/wrap) and [Rnd](https://github.com/bfren/rnd), and the banner for [Rivendell](https://github.com/bfren/rivendell). [Merlin](https://github.com/bfren/merlin)'s were drawn first, by hand, and are what these rules are taken from.
+`build.py` makes the files for [Wrap](https://github.com/bfren/wrap) and [Rnd](https://github.com/bfren/rnd), and the banners and preview images for [Rivendell](https://github.com/bfren/rivendell) and [Merlin](https://github.com/bfren/merlin), whose logos were drawn by hand. Merlin's came first, and is what these rules are taken from.
 
 ## Logo
 
@@ -40,6 +40,14 @@ A new project needs a background that can't be mistaken for one of these. Rivend
 - The tagline is a few words saying what the project is, with no full stop.
 - Put it at the top of the README, under a plain text title. Use a full link if NuGet shows the README too.
 
+## Preview image
+
+GitHub shows this when somebody shares a link to the repository. It is as well as the banner, not in place of it: it is taller, and isn't in the README.
+
+- 1280x640 with square corners, because the site showing it may crop or round it.
+- The same art, 1.6 to 2 times the size, with the name at 150px on a baseline of 342 and the tagline at 42px on 404. Both start 120px further right than in the banner.
+- GitHub doesn't read it from the repository. Upload `preview.png` in Settings, under "Social preview", and again whenever it changes.
+
 ## Files
 
 In the project's `artwork` folder (Rivendell's are in `docs/logo`):
@@ -51,6 +59,7 @@ In the project's `artwork` folder (Rivendell's are in `docs/logo`):
 | `logo-name.svg`, `.png`, `@2x.png` | the logo and name in Outfit SemiBold, 447px high, and 894px for `@2x` |
 | `logo-name-dark.svg`, `.png`, `@2x.png` | the same, for dark backgrounds |
 | `banner.svg`, `banner.png` | 1280x320 |
+| `preview.svg`, `preview.png` | 1280x640 |
 
 `logo` and `logo-name` also have JPEGs, on white.
 
